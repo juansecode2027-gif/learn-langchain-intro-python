@@ -98,7 +98,8 @@
     <li><a href="#p13">Primer commit y subirlo a GitHub</a></li>
     <li><a href="#p14">Traer los notebooks del curso y adaptarlos a Claude</a></li>
     <li><a href="#p15">Instalar LangGraph Studio</a></li>
-    <li><a href="#buenas-practicas">Buenas prácticas en LangChain</a></li>
+    <li><a href="#buenas-practicas">Buenas prácticas para construir proyectos</a></li>
+    <li><a href="#buenas-practicas-leccion">Buenas prácticas según la lección</a></li>
     <li><a href="#pendiente">Lo que falta por hacer</a></li>
     <li><a href="#glosario">Glosario rápido</a></li>
   </ol>
@@ -504,175 +505,310 @@ uv run langgraph dev</code></pre>
 </section>
 
 <section class="paso" id="buenas-practicas">
-  <h2>Buenas prácticas en LangChain</h2>
-  <p>Las 16 prácticas fundamentales hasta la Lección 3 del Módulo 1. Se agregan nuevas a medida que avanza el curso. Los tiempos y tokens son de pruebas sueltas: sirven de ejemplo, no de promedio.</p>
-  <h3>Proyecto y seguridad</h3>
+  <h2>Buenas prácticas para construir proyectos con LangChain</h2>
+  <p>Prácticas generales para cualquier proyecto con LangChain, VS Code y modelos como Claude, no ligadas a una lección. Cada una sale de algo que ya hicimos o nos pasó. Se agregan nuevas a medida que aparezcan las fundamentales. Los números y tiempos son de pruebas sueltas: sirven de ejemplo, no de promedio.</p>
+  <h3>Entorno y herramientas</h3>
   <div class="clave">
-    <h4><span class="sub">1</span>Guardar las claves en <code>.env</code>, nunca en el código</h4>
-    <p class="intro"><b>Por qué es importante:</b> Una clave publicada la puede usar otra persona y el cobro llega a tu cuenta.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Siempre, desde el primer archivo.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Pasos 8, 11 y 13: <code>.env</code> está en <code>.gitignore</code> y antes de cada subida se revisó que no hubiera claves.</p>
+    <h4><span class="sub">1</span>Un entorno virtual por proyecto, con la versión de Python fijada</h4>
+    <p class="intro"><b>Por qué es importante:</b> LangChain y los modelos cambian rápido. Sin un entorno propio y versiones fijas, el mismo código puede funcionar hoy y romperse mañana o en otro equipo.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al crear cualquier proyecto, antes de instalar nada.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Pasos 4, 6 y 7: <code>uv init --python 3.12</code>, la carpeta <code>.venv</code> y el archivo <code>uv.lock</code>.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Gestión de secretos</div>
-      <div class="n"><b>Natural</b>La llave se guarda en el cajón, no pegada en la puerta.</div>
-    </div>
-  </div>
-  <div class="clave">
-    <h4><span class="sub">2</span>Usar un entorno aislado y versiones fijas</h4>
-    <p class="intro"><b>Por qué es importante:</b> LangChain cambia rápido. Sin versiones fijas, el mismo código puede dejar de funcionar en otro equipo.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Al crear cualquier proyecto de Python y al elegir el kernel de un notebook.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Pasos 4 a 7 y 12: <code>.venv</code>, <code>uv.lock</code>, y el error del kernel que apuntaba al Python global.</p>
-    <div class="dic">
-      <div class="t"><b>Técnico</b>Entorno virtual y archivo de bloqueo</div>
+      <div class="t"><b>Técnico</b>Entorno virtual y archivo de bloqueo (<code>uv.lock</code>)</div>
       <div class="n"><b>Natural</b>Una caja propia con la lista exacta de ingredientes.</div>
     </div>
   </div>
-  <h3>Elegir y medir el modelo</h3>
   <div class="clave">
-    <h4><span class="sub">3</span>Dejar el modelo fácil de cambiar</h4>
-    <p class="intro"><b>Por qué es importante:</b> Permite comparar calidad y costo sin reescribir el agente. No todo se traslada: las opciones exclusivas de un proveedor sí obligan a cambiar código.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Al crear un agente.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Paso 14: se cambió <code>gpt-5-nano</code> por <code>claude-haiku-5-5</code>, pero hubo que quitar <code>use_responses_api</code>.</p>
+    <h4><span class="sub">2</span>Decirle a VS Code qué Python usar, y fijarlo en el proyecto</h4>
+    <p class="intro"><b>Por qué es importante:</b> VS Code puede elegir el Python global del sistema. El código falla o, peor, instala paquetes donde no corresponde.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al abrir un proyecto nuevo y antes de ejecutar el primer notebook.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Paso 12: el notebook apuntó al Python 3.12.10 global y pidió instalar <code>ipykernel</code>. La solución fue elegir el <code>.venv</code> y fijarlo en <code>.vscode/settings.json</code>.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Código agnóstico al modelo</div>
-      <div class="n"><b>Natural</b>Cambiar el motor sin rehacer el carro.</div>
+      <div class="t"><b>Técnico</b>Intérprete y kernel del notebook</div>
+      <div class="n"><b>Natural</b>Confirmar que se enciende el motor correcto.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">4</span>Revisar qué sabe hacer el modelo antes de elegirlo</h4>
-    <p class="intro"><b>Por qué es importante:</b> Si el modelo no soporta la función, el agente no va a funcionar por más que el código esté bien.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Antes de usar herramientas, imágenes, audio o salida estructurada.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 1: la tabla de <a href="https://docs.langchain.com/oss/python/integrations/chat" target="_blank" rel="noopener">Chat models</a>. El audio de la 1.4 quedó con OpenAI.</p>
+    <h4><span class="sub">3</span>Instalar dependencias solo cuando hacen falta, con <code>uv add</code></h4>
+    <p class="intro"><b>Por qué es importante:</b> Cada paquete es código ajeno que mantener y que puede traer riesgos. <code>uv add</code> lo deja registrado en <code>pyproject.toml</code> y <code>uv.lock</code>, y así cualquiera reproduce el entorno.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Cada vez que el proyecto necesita una librería nueva.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Pasos 7, 9, 14 y 15: se agregaron <code>langchain-anthropic</code>, Tavily, Gemini y <code>langgraph-cli</code> cuando se necesitaron, no antes.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Capacidades del modelo</div>
-      <div class="n"><b>Natural</b>Leer la ficha técnica antes de comprar.</div>
+      <div class="t"><b>Técnico</b>Gestión de dependencias</div>
+      <div class="n"><b>Natural</b>No llenar la caja de herramientas con lo que no se usa.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">5</span>Empezar con un modelo pequeño y medir los tokens</h4>
-    <p class="intro"><b>Por qué es importante:</b> Se paga por tokens. <code>usage_metadata</code> usa los mismos nombres con todos los proveedores.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Mientras se aprende o se prueba, y antes de poner algo en uso.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 1: preguntar por la capital de la Luna gastó 19 tokens de entrada y 146 de salida con Haiku.</p>
+    <h4><span class="sub">4</span>Mirar la documentación oficial y la versión antes de copiar código</h4>
+    <p class="intro"><b>Por qué es importante:</b> Los nombres de funciones, parámetros y modelos cambian. Lo que funcionaba hace meses puede estar obsoleto.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al seguir un curso, un tutorial o un ejemplo de internet.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Pasos 2 y 14: los notebooks del curso usan <code>gpt-5-nano</code> y <code>claude-sonnet-4-6</code>, y hubo que revisar qué nombres y parámetros valen en nuestro entorno.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Control de costo con <code>usage_metadata</code></div>
-      <div class="n"><b>Natural</b>Mirar el recibo de cada llamada.</div>
+      <div class="t"><b>Técnico</b>Fuente primaria y control de versiones</div>
+      <div class="n"><b>Natural</b>Consultar lo que dice el fabricante, no lo que alguien recuerda.</div>
     </div>
   </div>
-  <h3>Instrucciones y respuestas</h3>
+  <h3>Seguridad y datos</h3>
   <div class="clave">
-    <h4><span class="sub">6</span>Escribir un <code>system_prompt</code> con rol, ejemplos y formato</h4>
-    <p class="intro"><b>Por qué es importante:</b> La misma pregunta da respuestas distintas según las instrucciones.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Cuando el agente tiene una tarea concreta o responde demasiado largo.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 1: sin instrucciones dijo que la Luna no tiene capital; como escritor de ciencia ficción inventó «Tranquility Haven».</p>
+    <h4><span class="sub">5</span>Claves en <code>.env</code>, <code>.env</code> en <code>.gitignore</code> y un <code>.env.example</code> vacío</h4>
+    <p class="intro"><b>Por qué es importante:</b> Una clave subida a un repositorio la puede usar otra persona y el cobro llega a tu cuenta. Un repositorio privado también puede dejar de serlo.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Desde el primer día, antes del primer commit.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Pasos 8, 11 y 13: antes de cada subida se verificó que <code>.env</code> estuviera ignorado y que no hubiera claves en los cambios.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>System prompt y ejemplos (few-shot)</div>
-      <div class="n"><b>Natural</b>Explicarle el puesto de trabajo y mostrarle cómo es una buena respuesta.</div>
-    </div>
-  </div>
-  <div class="clave">
-    <h4><span class="sub">7</span>Pedir salida estructurada si otro programa usará la respuesta</h4>
-    <p class="intro"><b>Por qué es importante:</b> Sacar datos de un texto libre es frágil; con un esquema cada dato llega en su campo.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Cuando hay que guardar, comparar o enviar campos concretos.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Notebook <code>1.1_prompting</code>: <code>response_format=CapitalInfo</code>.</p>
-    <div class="dic">
-      <div class="t"><b>Técnico</b>Structured output</div>
-      <div class="n"><b>Natural</b>Darle un formulario en vez de una hoja en blanco.</div>
-    </div>
-  </div>
-  <h3>Herramientas</h3>
-  <div class="clave">
-    <h4><span class="sub">8</span>Dar a cada herramienta un nombre y una descripción claros</h4>
-    <p class="intro"><b>Por qué es importante:</b> El modelo decide cuándo usarla leyendo el nombre, la descripción y los argumentos.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Siempre que se use <code>@tool</code>.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 2: <code>square_root</code>, «Calculate the square root of a number».</p>
-    <div class="dic">
-      <div class="t"><b>Técnico</b>Nombre y docstring de la tool</div>
-      <div class="n"><b>Natural</b>La etiqueta de la caja: si está mal escrita, nadie sabe cuándo abrirla.</div>
+      <div class="t"><b>Técnico</b>Gestión de secretos</div>
+      <div class="n"><b>Natural</b>Las llaves van en un cajón privado, no pegadas en la puerta.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">9</span>Usar una herramienta para los datos actuales</h4>
-    <p class="intro"><b>Por qué es importante:</b> El modelo solo conoce lo que vio al entrenarse y puede equivocarse con mucha seguridad.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Noticias, cargos, precios o cualquier dato que cambia.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 2: en el video, sin búsqueda, el agente dio mal el alcalde de San Francisco; con Tavily acertó.</p>
+    <h4><span class="sub">6</span>Saber a dónde viajan los datos que se envían</h4>
+    <p class="intro"><b>Por qué es importante:</b> Cada llamada a un modelo envía el texto a un tercero, y las herramientas de trazas como LangSmith pueden guardar los mensajes completos.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Antes de usar información privada de personas o de una empresa.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Paso 15 y Lección 2: la traza del video muestra el mensaje completo del usuario como entrada.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Búsqueda web como tool</div>
-      <div class="n"><b>Natural</b>Consultar antes de responder de memoria.</div>
+      <div class="t"><b>Técnico</b>Privacidad y flujo de datos</div>
+      <div class="n"><b>Natural</b>Saber quién recibe una copia de lo que escribís.</div>
+    </div>
+  </div>
+  <h3>Organización del trabajo</h3>
+  <div class="clave">
+    <h4><span class="sub">7</span>Notebook para explorar, script para lo que se repite o se publica</h4>
+    <p class="intro"><b>Por qué es importante:</b> El notebook sirve para probar por pedazos y ver resultados. Un proceso que corre solo, o que otros usan, necesita un archivo <code>.py</code>.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al decidir dónde escribir cada pieza de código.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Lección 5 del curso: el Chef Personal viene como <code>.ipynb</code> y como <code>.py</code>. Y en este laboratorio los agentes que llaman a Claude se separan del código determinístico.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Notebook frente a script</div>
+      <div class="n"><b>Natural</b>Una libreta de borradores y una versión final.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">10</span>Dar solo las herramientas necesarias, con límites</h4>
-    <p class="intro"><b>Por qué es importante:</b> El modelo pide, pero tu código ejecuta. Hay que validar lo que pide, y lo que llega de internet no debe tratarse como una orden.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Cuando la herramienta gasta dinero, modifica datos o sale a internet.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 2: en la prueba de búsqueda nativa se usó <code>max_uses: 2</code>; Tavily gasta créditos por búsqueda.</p>
+    <h4><span class="sub">8</span>Probar en pequeño antes de construir</h4>
+    <p class="intro"><b>Por qué es importante:</b> Encontrar un fallo de configuración con una sola llamada es barato. Encontrarlo en medio de un proyecto grande es confuso.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Después de configurar el entorno y cada vez que se agrega una pieza nueva.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Pasos 10 y 12: una importación de las librerías y un «hola mundo» con el modelo. También se probó que <code>langgraph dev</code> levantara.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Mínimo privilegio</div>
-      <div class="n"><b>Natural</b>Prestar solo la llave del cuarto que necesita.</div>
-    </div>
-  </div>
-  <h3>Memoria</h3>
-  <div class="clave">
-    <h4><span class="sub">11</span>Usar un checkpointer y un <code>thread_id</code> por conversación</h4>
-    <p class="intro"><b>Por qué es importante:</b> El modelo no recuerda nada entre llamadas. Si dos personas comparten <code>thread_id</code>, se mezclan sus conversaciones.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Cuando el agente debe recordar turnos anteriores.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 3: con el mismo hilo recordó el color; con otro hilo, no.</p>
-    <div class="dic">
-      <div class="t"><b>Técnico</b>Checkpointer e hilo</div>
-      <div class="n"><b>Natural</b>Un cuaderno distinto para cada conversación.</div>
+      <div class="t"><b>Técnico</b>Prueba de humo (smoke test)</div>
+      <div class="n"><b>Natural</b>Encender el aparato una vez para ver que prende.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">12</span>Cambiar <code>InMemorySaver</code> por uno persistente en producción</h4>
-    <p class="intro"><b>Por qué es importante:</b> <code>InMemorySaver</code> guarda en la RAM: si el programa se cierra, se pierde todo.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Cuando la conversación debe sobrevivir a un reinicio.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 3: se comprobó que guarda en un diccionario en memoria.</p>
+    <h4><span class="sub">9</span>Respetar la estructura del laboratorio: cada cosa en su carpeta</h4>
+    <p class="intro"><b>Por qué es importante:</b> Mantiene separado el código que llama a Claude del que no, y evita mezclar un proyecto con otro.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al crear un proyecto y al decidir dónde va un archivo nuevo.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> El <code>CLAUDE.md</code> del laboratorio define la plantilla, el aislamiento entre proyectos y la regla de <code>scripts/</code> frente a <code>agentes-sdk/</code>.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Persistencia del estado</div>
-      <div class="n"><b>Natural</b>Pasar del tablero, que se borra, a un archivo.</div>
+      <div class="t"><b>Técnico</b>Estructura de proyecto y separación de responsabilidades</div>
+      <div class="n"><b>Natural</b>Un lugar para cada cosa y cada cosa en su lugar.</div>
+    </div>
+  </div>
+  <h3>Trabajar con modelos de IA</h3>
+  <div class="clave">
+    <h4><span class="sub">10</span>No atar el proyecto a un solo proveedor, pero verificar qué sabe hacer cada modelo</h4>
+    <p class="intro"><b>Por qué es importante:</b> Cambiar de proveedor suele ser cambiar un nombre, pero no todo se traslada: algunas funciones son exclusivas de un modelo.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al elegir o cambiar de modelo.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Paso 14: se pasó de GPT a Claude cambiando el nombre, pero el audio del notebook 1.4 no se pudo adaptar porque Claude no recibe audio.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Código agnóstico al modelo y capacidades</div>
+      <div class="n"><b>Natural</b>Poder cambiar de motor, leyendo antes la ficha técnica.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">13</span>Controlar el tamaño del historial</h4>
-    <p class="intro"><b>Por qué es importante:</b> Cada turno reenvía la conversación, así que se paga cada vez más y responde más lento.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> En conversaciones largas.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Medido con Haiku en tres turnos cortos: 16, 63 y 144 tokens de entrada. El Módulo 3 enseña a recortar y resumir.</p>
+    <h4><span class="sub">11</span>Controlar costos y límites desde el inicio</h4>
+    <p class="intro"><b>Por qué es importante:</b> Se paga por tokens y por cada servicio externo. Un error en un ciclo puede gastar mucho en minutos.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Desde las primeras pruebas, sobre todo con herramientas que gastan créditos o dinero.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Una pregunta corta a Haiku gastó 19 tokens de entrada y 146 de salida, y cada búsqueda con Tavily gasta un crédito de la cuota.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Gestión del contexto</div>
-      <div class="n"><b>Natural</b>No releer todo el expediente si basta un resumen.</div>
-    </div>
-  </div>
-  <h3>Uso real</h3>
-  <div class="clave">
-    <h4><span class="sub">14</span>Usar streaming cuando una persona espera</h4>
-    <p class="intro"><b>Por qué es importante:</b> No hace más rápido al modelo: baja la espera que se siente.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> En chats e interfaces. En procesos de fondo no aporta.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Una medición con Haiku: el primer texto llegó a los 0,4 s con streaming, contra 9,5 s sin él.</p>
-    <div class="dic">
-      <div class="t"><b>Técnico</b>Streaming y latencia percibida</div>
-      <div class="n"><b>Natural</b>Servir cada plato apenas sale.</div>
+      <div class="t"><b>Técnico</b>Control de uso (<code>usage_metadata</code>, cuotas)</div>
+      <div class="n"><b>Natural</b>Mirar el recibo y ponerle un tope al gasto.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">15</span>Prepararse para los fallos del proveedor</h4>
-    <p class="intro"><b>Por qué es importante:</b> Los servicios se saturan. Conviene usar <code>timeout</code>, <code>max_retries</code> y tener otro modelo de reserva.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Siempre que otro sistema dependa de la respuesta.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Al ejecutar <code>1.1_foundational_models</code>, Gemini respondió «503 UNAVAILABLE» por alta demanda.</p>
+    <h4><span class="sub">12</span>Prepararse para que el proveedor falle</h4>
+    <p class="intro"><b>Por qué es importante:</b> Los servicios se saturan o se caen. Sin reintentos ni un modelo de reserva, el proyecto entero se detiene.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> En cualquier proyecto que dependa de la respuesta de un modelo.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Al ejecutar el notebook <code>1.1_foundational_models</code>, Gemini respondió «503 UNAVAILABLE» por alta demanda.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Reintentos y modelo de respaldo (fallback)</div>
+      <div class="t"><b>Técnico</b>Tolerancia a fallos: <code>timeout</code>, reintentos y respaldo (fallback)</div>
       <div class="n"><b>Natural</b>Tener otra ruta si la calle está cerrada.</div>
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">16</span>Revisar las trazas en LangSmith</h4>
-    <p class="intro"><b>Por qué es importante:</b> Muestra qué paso falló o demoró. Las trazas pueden incluir los mensajes completos: cuidado con los datos privados.</p>
-    <p class="intro"><b>Cuándo se utiliza:</b> Al depurar, o cuando el agente tarda o usa mal una herramienta.</p>
-    <p class="donde"><b>En nuestro recorrido:</b> Lección 2: en el video, una sola herramienta consumió 103 de los 141 segundos.</p>
+    <h4><span class="sub">13</span>Activar las trazas desde el principio</h4>
+    <p class="intro"><b>Por qué es importante:</b> Cuando algo sale lento o mal, la traza muestra qué paso fue, en vez de adivinar.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> En cuanto el proyecto tenga algo más que una llamada simple.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Paso 11 y Lección 2: <code>LANGSMITH_TRACING</code> en el <code>.env</code>. En el video, una sola herramienta consumió 103 de los 141 segundos.</p>
     <div class="dic">
-      <div class="t"><b>Técnico</b>Observabilidad</div>
-      <div class="n"><b>Natural</b>Ver la grabación en vez de adivinar.</div>
+      <div class="t"><b>Técnico</b>Observabilidad con LangSmith</div>
+      <div class="n"><b>Natural</b>Ver la grabación en vez de imaginar qué pasó.</div>
     </div>
   </div>
-  <div class="objetivo"><b>Objetivo principal:</b> tener una lista para revisar antes de dar por terminado cualquier agente.</div>
+  <h3>Calidad y continuidad</h3>
+  <div class="clave">
+    <h4><span class="sub">14</span>Comprobar ejecutando, no suponiendo</h4>
+    <p class="intro"><b>Por qué es importante:</b> Un código que «debería funcionar» puede fallar por detalles que solo aparecen al correrlo.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Antes de dar por bueno un cambio, una adaptación o una explicación.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Paso 14: al adaptar los notebooks a Claude se ejecutaron, y así aparecieron el fallo de Gemini y la imposibilidad del audio.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Verificación empírica</div>
+      <div class="n"><b>Natural</b>Probar el puente antes de cruzarlo.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">15</span>Versionar con Git en pasos pequeños y dejar registro de lo aprendido</h4>
+    <p class="intro"><b>Por qué es importante:</b> Da respaldo, historial y la posibilidad de volver atrás. Documentar el porqué evita rehacer decisiones.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Después de cada bloque que funciona.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Paso 13 y los commits siguientes, más este mismo documento, que guarda qué se hizo y por qué.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Control de versiones y documentación</div>
+      <div class="n"><b>Natural</b>Una foto del proyecto con una nota de qué cambió.</div>
+    </div>
+  </div>
+  <div class="objetivo"><b>Objetivo principal:</b> tener una lista para revisar al empezar y al cerrar cualquier proyecto con estos frameworks.</div>
+</section>
+
+<section class="paso" id="buenas-practicas-leccion">
+  <h2>Buenas prácticas según la lección</h2>
+  <p>Las prácticas más importantes de cada lección del curso, numeradas. Cada una explica por qué es importante, cuándo se utiliza y por qué se utiliza, con el término técnico junto a su versión en palabras naturales. Se agregan las de cada lección nueva a medida que se avanza. Los números y tiempos son de pruebas sueltas: sirven de ejemplo, no de promedio.</p>
+  <h3>Lección 1 · Foundational Models</h3>
+  <div class="clave">
+    <h4><span class="sub">1</span>Escribir un <code>system_prompt</code> con rol, ejemplos y formato</h4>
+    <p class="intro"><b>Por qué es importante:</b> La misma pregunta puede dar respuestas muy distintas según las instrucciones. Sin ellas, el agente responde de forma genérica, larga o fuera de lo que necesitás.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Cuando el agente tiene una tarea concreta, o cuando sus respuestas salen demasiado largas o poco consistentes.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque el <em>prompt del sistema</em> se envía al modelo como instrucción permanente antes de cada conversación. Ahí se fija su papel, su tono, y con ejemplos (<em>few-shot</em>) o una estructura pedida se le muestra cómo es una buena respuesta.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Con la pregunta «¿cuál es la capital de la Luna?», el agente sin instrucciones contestó que la Luna no tiene capital. Con «sos un escritor de ciencia ficción» inventó «Tranquility Haven».</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>System prompt, few-shot y estructura de respuesta</div>
+      <div class="n"><b>Natural</b>Explicarle el puesto de trabajo y mostrarle cómo se ve un trabajo bien hecho.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">2</span>Pedir una salida estructurada cuando otro programa va a usar la respuesta</h4>
+    <p class="intro"><b>Por qué es importante:</b> Sacar un dato de un texto libre es frágil: el modelo puede cambiar el orden, las palabras o el formato. Si el dato llega mal, el programa siguiente falla.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Cuando hay que guardar, comparar, mostrar o enviar campos concretos (nombre, ubicación, precio…).</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque con un esquema (<code>response_format</code>) el modelo debe <strong>llenar campos definidos</strong>, y cada dato llega por separado y con su tipo, listo para usar.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> El notebook <code>1.1_prompting</code> define <code>CapitalInfo</code> con nombre, ubicación, ambiente y economía, y se ejecutó sin errores con Claude.</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Salida estructurada con un esquema de datos (<em>schema</em>)</div>
+      <div class="n"><b>Natural</b>Darle un formulario para llenar en vez de una hoja en blanco.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">3</span>Ajustar los parámetros del modelo a la tarea</h4>
+    <p class="intro"><b>Por qué es importante:</b> Un mismo modelo se comporta distinto según su configuración. Con valores mal elegidos, las respuestas pueden ser demasiado aleatorias, demasiado largas o quedar colgadas esperando.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Cuando la tarea necesita respuestas predecibles (bajar <code>temperature</code>) o creativas (subirla), o cuando hay que acotar el largo o el tiempo de espera.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque <code>temperature</code> controla la aleatoriedad, <code>max_tokens</code> el largo máximo, <code>timeout</code> cuánto esperar antes de cancelar y <code>max_retries</code> cuántas veces reintentar.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> En el video, subir la <code>temperature</code> hizo que el modelo jugara con las palabras y respondiera «M» (la letra inicial de «Moon»).</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Parámetros del modelo: <code>temperature</code>, <code>max_tokens</code>, <code>timeout</code>, <code>max_retries</code></div>
+      <div class="n"><b>Natural</b>Los controles de un aparato: más creatividad, más corto, cuánto esperar.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">4</span>Usar streaming cuando una persona está esperando la respuesta</h4>
+    <p class="intro"><b>Por qué es importante:</b> Un agente tarda segundos o hasta minutos, y mirar una pantalla vacía parece que se colgó. Eso empeora la experiencia aunque la respuesta sea buena.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> En chats e interfaces donde alguien mira la pantalla. En procesos de fondo que nadie mira no aporta nada.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque el modelo genera el texto <strong>un token a la vez</strong>. Con <code>stream</code> se muestra cada pedazo apenas sale, y baja el <em>tiempo hasta el primer token</em> sin acelerar al modelo.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Una medición con Haiku: el primer texto apareció a los 0,4 s con streaming y a los 9,5 s sin él. Son pruebas sueltas, no un promedio.</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Streaming y latencia percibida</div>
+      <div class="n"><b>Natural</b>Servir cada plato apenas sale de la cocina, en vez de esperar a que estén todos.</div>
+    </div>
+  </div>
+  <h3>Lección 2 · Tools</h3>
+  <div class="clave">
+    <h4><span class="sub">5</span>Dar a cada herramienta un nombre y una descripción claros</h4>
+    <p class="intro"><b>Por qué es importante:</b> El agente decide qué herramienta usar leyendo su nombre, su descripción y sus argumentos. Si están mal escritos, no la usa cuando corresponde o la usa mal.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Siempre que se cree una herramienta con <code>@tool</code>.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque el modelo <strong>no ve el código</strong> de la función, solo ese texto. Por defecto el nombre sale de la función y la descripción del <em>docstring</em>.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> <code>square_root</code> con la descripción «Calculate the square root of a number». El instructor insiste en que esos dos textos deben ser detallados.</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Nombre, descripción y <em>docstring</em> de la herramienta</div>
+      <div class="n"><b>Natural</b>La etiqueta de la caja: si está mal escrita, nadie sabe cuándo abrirla.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">6</span>Dar al agente una herramienta para los datos actuales</h4>
+    <p class="intro"><b>Por qué es importante:</b> Un modelo solo conoce lo que vio al entrenarse, y aun así responde con seguridad. Sin una fuente actual, puede darte información vieja como si fuera cierta.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Cuando la respuesta depende de datos que cambian: cargos, precios, noticias, estados.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque la herramienta de búsqueda convierte al modelo, que es pasivo, en un agente que <strong>consulta antes de responder</strong>.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> En el video, sin búsqueda, el agente dio mal el alcalde de San Francisco. En nuestra prueba con Tavily y con la búsqueda nativa de Claude respondió «Daniel Lurie».</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Búsqueda web como herramienta (<em>tool use</em>)</div>
+      <div class="n"><b>Natural</b>Consultar antes de contestar de memoria.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">7</span>Dar solo las herramientas necesarias y ponerles límites</h4>
+    <p class="intro"><b>Por qué es importante:</b> Una herramienta puede gastar dinero, modificar datos o salir a internet. Más herramientas y menos control significan más riesgo y más costo.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Siempre que una herramienta tenga efectos o costo, y al definir la lista <code>tools=[...]</code> del agente.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque el modelo solo <em>pide</em> usar una herramienta, y <strong>tu código la ejecuta</strong>. Ahí podés validar, limitar o negar, y lo que llega de internet no debe tratarse como una orden.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> En la prueba de búsqueda nativa se limitó con <code>max_uses: 2</code>, y cada búsqueda con Tavily gasta un crédito de la cuota.</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Mínimo privilegio y validación de las llamadas a herramientas</div>
+      <div class="n"><b>Natural</b>Prestar solo la llave del cuarto que se necesita.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">8</span>Mirar los mensajes intermedios cuando el agente use herramientas</h4>
+    <p class="intro"><b>Por qué es importante:</b> Mirar solo la respuesta final no muestra por qué el agente decidió algo. Sin ver los pasos, depurar es adivinar.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al probar un agente nuevo, o cuando responde algo inesperado o lento.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque entre tu pregunta y la respuesta hay mensajes que no se ven: un <code>AIMessage</code> vacío con su <code>tool_calls</code> y un <code>ToolMessage</code> con el resultado. Con <code>pprint</code> o con LangSmith se ven.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> El instructor muestra un <code>AIMessage</code> con el contenido vacío y un campo <code>tool_calls</code> con el nombre y los argumentos pedidos. En LangSmith, una sola herramienta consumió 103 de 141 segundos.</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Trazas, <code>tool_calls</code> y <code>ToolMessage</code></div>
+      <div class="n"><b>Natural</b>Ver la grabación del recorrido, no solo la llegada.</div>
+    </div>
+  </div>
+  <h3>Lección 3 · Short-Term Memory</h3>
+  <div class="clave">
+    <h4><span class="sub">9</span>Dar memoria al agente con un <em>checkpointer</em> y un <code>thread_id</code> por conversación</h4>
+    <p class="intro"><b>Por qué es importante:</b> Sin esto, el agente se olvida de todo entre una pregunta y la siguiente. Y si dos personas comparten el mismo <code>thread_id</code>, sus conversaciones se mezclan.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Siempre que el agente deba recordar lo dicho antes: cualquier chat, asistente o proyecto con más de un turno.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque <strong>el modelo no guarda nada</strong> entre llamadas: cada una arranca de cero. El <em>checkpointer</em> guarda una foto del estado al terminar cada turno, y el <code>thread_id</code> indica a qué conversación pertenece. En el siguiente turno se recupera esa foto y se reenvía completa al modelo.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Sin memoria, Claude contestó «no sé cuál es tu color favorito». Con el mismo <code>thread_id</code> contestó «verde». Con otro <code>thread_id</code> volvió a no saberlo.</p>
+  <pre><code>from langgraph.checkpoint.memory import InMemorySaver
+
+agent = create_agent("claude-haiku-5-5", checkpointer=InMemorySaver())   # el cuaderno
+config = {"configurable": {"thread_id": "1"}}                            # la carpeta de esta conversación
+
+agent.invoke({"messages": [pregunta]}, config)                           # se usa en cada llamada</code></pre>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Checkpointer, <em>estado</em> (<em>state</em>) e identificador de hilo (<code>thread_id</code>)</div>
+      <div class="n"><b>Natural</b>Un cuaderno donde se anota la conversación, con una carpeta distinta por cada persona.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">10</span>Pasar a un guardado persistente cuando la conversación deba sobrevivir a un reinicio</h4>
+    <p class="intro"><b>Por qué es importante:</b> <code>InMemorySaver</code> guarda en la RAM del programa. Si se cierra el notebook o el programa, se pierde toda la conversación.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Al pasar de aprender y probar a un proyecto que otras personas usan o que debe recordar de un día para otro.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque guardar en disco o en una base de datos hace que el estado <strong>persista</strong>. Todos los guardadores cumplen el mismo molde (<code>BaseCheckpointSaver</code>), así que se cambia esa línea sin tocar el resto.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Comprobamos que <code>InMemorySaver</code> guarda en un diccionario en memoria, con una foto por cada paso del agente.</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Persistencia del estado</div>
+      <div class="n"><b>Natural</b>Pasar de anotar en un pizarrón que se borra a escribir en un archivo.</div>
+    </div>
+  </div>
+  <div class="clave">
+    <h4><span class="sub">11</span>Controlar el tamaño del historial</h4>
+    <p class="intro"><b>Por qué es importante:</b> Como se reenvía toda la conversación en cada turno, cada turno cuesta más y tarda más. En conversaciones largas se acerca al límite de contexto del modelo.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> En conversaciones largas, y al diseñar cuánto debe recordar el agente.</p>
+    <p class="intro"><b>Por qué se utiliza:</b> Porque el modelo cobra y responde según todo lo que lee. Recortar o resumir lo antiguo mantiene el costo y la latencia bajo control.</p>
+    <p class="donde"><b>En nuestro recorrido:</b> Medido con Haiku en tres turnos muy cortos: 16, 63 y 144 tokens de entrada. El Módulo 3 del curso enseña a recortar y resumir.</p>
+
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Gestión del contexto (ventana de contexto)</div>
+      <div class="n"><b>Natural</b>No releer todo el expediente cuando alcanza con un resumen.</div>
+    </div>
+  </div>
+  <div class="objetivo"><b>Objetivo principal:</b> entender la lógica de cada concepto, no solo el código, para poder aplicarlo en otros proyectos.</div>
 </section>
 
 <section class="paso" id="pendiente">
