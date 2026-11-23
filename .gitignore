@@ -11,3 +11,9 @@ wheels/
 
 # API keys and local environment variables
 .env
+
+# Material del curso (no se sube)
+documentación/
+
+# Estado local de LangGraph Studio
+.langgraph_api/

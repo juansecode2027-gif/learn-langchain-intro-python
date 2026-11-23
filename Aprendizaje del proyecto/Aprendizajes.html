@@ -95,6 +95,9 @@
     <li><a href="#p10">Verificar que el entorno funciona</a></li>
     <li><a href="#p11">Completar las claves del curso y crear el .env</a></li>
     <li><a href="#p12">Primer notebook "hello world" y elegir el kernel</a></li>
+    <li><a href="#p13">Primer commit y subirlo a GitHub</a></li>
+    <li><a href="#p14">Traer los notebooks del curso y adaptarlos a Claude</a></li>
+    <li><a href="#p15">Instalar LangGraph Studio</a></li>
     <li><a href="#pendiente">Lo que falta por hacer</a></li>
     <li><a href="#glosario">Glosario rápido</a></li>
   </ol>
@@ -419,6 +422,86 @@ print(respuesta.content)
   <div class="objetivo"><b>Objetivo principal:</b> confirmar que desde un notebook del proyecto se puede hablar con un modelo, antes de empezar el Módulo 1 del curso.</div>
 </section>
 
+<section class="paso" id="p13">
+  <h2><span class="num">13</span>Primer commit y subirlo a GitHub</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se verificó que <code>.env</code> y <code>.venv</code> estuvieran ignorados y que <code>.env.example</code> no tuviera valores de claves. Después se renombró la rama <code>master</code> a <code>main</code> (aún no había commits), se hizo el primer commit con los 10 archivos del proyecto y se subió a un repositorio nuevo de GitHub.</p>
+<pre><code>git check-ignore -v .env .venv          # confirma que se ignoran
+git branch -m master main
+git add -A
+git commit -m "Configura entorno uv y primer notebook hello world"
+git remote add origin https://github.com/juansecode2026-byte/Academia-1---Introduccion-a-LangChain---Python.git
+git push -u origin main</code></pre>
+  <p>Resultado: commit <code>94c570f</code> en <code>main</code>, con la rama local vinculada a la remota.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Commit</div>
+    <div class="n"><b>Natural</b>Una foto del proyecto en un momento dado, con una nota de qué cambió. Se puede volver a ella.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Remoto (<code>origin</code>) y <code>push</code></div>
+    <div class="n"><b>Natural</b>El remoto es la copia del proyecto en internet; <code>push</code> es subirle tus fotos nuevas.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Sin commit no hay historial ni respaldo. Se revisó antes lo que se iba a subir porque una clave en un repositorio, aunque sea privado, es un riesgo que se evita fácilmente. Un <code>push</code> necesita un remoto: sin repositorio en GitHub no había adónde subir.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> tener el punto de partida guardado y respaldado, para avanzar con el curso sin miedo a romper nada.</div>
+</section>
+
+<section class="paso" id="p14">
+  <h2><span class="num">14</span>Traer los notebooks del curso y adaptarlos a Claude</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se descargó <code>Course-Transcripts.txt</code> a una carpeta <code>documentación/</code> (ignorada por Git, porque es material del curso). Se clonó en una carpeta temporal el repositorio oficial <code>langchain-ai/lca-lc-foundations</code> y se copiaron a <code>notebooks/</code> solo los notebooks de los módulos 1, 2 y 3 con sus recursos, sin el estado de <code>.langgraph_api/</code> ni la app <code>agent-chat-ui</code>. En el <strong>Módulo 1</strong> se cambió <code>gpt-5-nano</code> por <code>claude-haiku-5-5</code> y se quitó <code>use_responses_api</code>. Se instalaron <code>tavily-python</code> y <code>langchain-google-genai</code>.</p>
+<pre><code># antes (curso)
+agent = create_agent(model="gpt-5-nano")
+# después (nuestro)
+agent = create_agent(model="claude-haiku-5-5")
+
+uv add tavily-python langchain-google-genai</code></pre>
+  <p>Resultado: los notebooks 1.2 (búsqueda web con Tavily) y 1.3 (memoria) se ejecutaron completos con Claude, sin errores.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Intercambiar el proveedor del modelo (<code>create_agent(model="...")</code>)</div>
+    <div class="n"><b>Natural</b>Cambiar el cerebro del agente sin tocar el resto del código: solo cambia el nombre.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Parámetro específico de proveedor (<code>use_responses_api</code>)</div>
+    <div class="n"><b>Natural</b>Un botón que solo existe en un fabricante; en otro hay que quitarlo.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>El curso usa modelos de OpenAI, pero la idea central de LangChain es que el código sirve con cualquier proveedor. Haiku es el equivalente barato de <code>gpt-5-nano</code>. Se adaptó solo el Módulo 1 porque es el que se está cursando; los módulos 2 y 3 conservan el código original hasta llegar a ellos.</p>
+  <h3>Lo que NO se adaptó (a propósito)</h3>
+  <p><strong>1.4, audio:</strong> la celda usa <code>gpt-audio</code> porque Claude no recibe audio; sigue con OpenAI y necesitaría <code>scipy</code>, <code>sounddevice</code> y <code>tqdm</code>. <strong>1.1, Gemini:</strong> se dejó la celda de Google como ejemplo de otro proveedor. <strong>Módulo 2, RAG:</strong> usa <code>OpenAIEmbeddings</code>, que no tiene equivalente directo en Claude.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> practicar el curso con el código real de los instructores, ejecutándolo con Claude.</div>
+</section>
+
+<section class="paso" id="p15">
+  <h2><span class="num">15</span>Instalar LangGraph Studio</h2>
+  <h3>Qué se hizo</h3>
+  <p>La guía del curso menciona una herramienta opcional para ver el agente paso a paso. Se instaló su programa de línea de comandos y se probó en el Módulo 1. También se agregó <code>.langgraph_api/</code> al <code>.gitignore</code>, porque Studio guarda ahí estado local.</p>
+<pre><code>uv add "langgraph-cli[inmem]"
+
+# para usarlo (desde la carpeta del módulo)
+cd notebooks/module-1
+uv run langgraph dev</code></pre>
+  <p>Resultado: el servidor arrancó en 13 segundos, cargó el agente <code>agent</code> (el de <code>1.5_personal_chef.py</code>, ya con Claude) y respondió en <code>http://127.0.0.1:2024</code>.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>LangGraph Studio y servidor de desarrollo (<code>langgraph dev</code>)</div>
+    <div class="n"><b>Natural</b>Un panel visual donde ves al agente trabajar: qué pensó, qué herramienta llamó y qué respondió, paso a paso.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Extra <code>[inmem]</code> (ejecución en memoria)</div>
+    <div class="n"><b>Natural</b>Que corra todo en tu computadora, sin instalar Docker ni nada más.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b><code>langgraph.json</code></div>
+    <div class="n"><b>Natural</b>La ficha que le dice a Studio qué agente cargar y dónde está el <code>.env</code> con las claves.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Es otra forma de ver lo que LangSmith graba, pero en vivo y en tu propia máquina. Ayuda a entender qué hace un agente en vez de adivinarlo mirando solo la respuesta final. Solo funciona en <code>module-1</code> y <code>module-3</code>, que son los que tienen <code>langgraph.json</code>.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> poder abrir un panel visual del agente cuando el proyecto del módulo lo pida.</div>
+</section>
+
 <section class="paso" id="pendiente">
   <h2>Lo que falta por hacer</h2>
   <table>
@@ -426,10 +509,14 @@ print(respuesta.content)
     <tr><td>Crear el <code>.env</code> a partir de <code>.env.example</code></td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
     <tr><td>Pegar en <code>.env</code> la clave de OpenAI (o Anthropic)</td><td><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> · <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic</a></td><td><span class="estado">hecho</span></td></tr>
     <tr><td>Pegar en <code>.env</code> la clave de Tavily (búsqueda web)</td><td><a href="https://app.tavily.com" target="_blank" rel="noopener">tavily.com</a></td><td><span class="estado">hecho</span></td></tr>
-    <tr><td>Instalar el paquete de Tavily con <code>uv add</code> cuando el curso lo pida</td><td>Este proyecto</td><td><span class="estado pend">pendiente</span></td></tr>
+    <tr><td>Instalar el paquete de Tavily con <code>uv add</code> cuando el curso lo pida</td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
     <tr><td>Clave de LangSmith (opcional al inicio)</td><td><a href="https://smith.langchain.com/settings" target="_blank" rel="noopener">smith.langchain.com</a></td><td><span class="estado">hecho</span></td></tr>
     <tr><td>Primer notebook "hello world" que valide la clave</td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
-    <tr><td>Primer commit en Git</td><td>Este proyecto</td><td><span class="estado pend">pendiente</span></td></tr>
+    <tr><td>Primer commit en Git y subida a GitHub</td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Traer los notebooks del curso (<code>module-1/1.1_foundational_models.ipynb</code> y siguientes)</td><td>Repositorio oficial del curso</td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Instalar <code>langchain-google-genai</code> (el notebook 1.1 usa Gemini)</td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Adaptar a Claude los notebooks de los módulos 2 y 3 (al llegar a ellos)</td><td><code>notebooks/module-2</code>, <code>module-3</code></td><td><span class="estado pend">pendiente</span></td></tr>
+    <tr><td>Decidir el título general de los aprendizajes de preparación</td><td>Este documento</td><td><span class="estado pend">pendiente</span></td></tr>
   </table>
 </section>
 
@@ -442,6 +529,9 @@ print(respuesta.content)
     <tr><td>Dependencia</td><td>Una librería de otros que tu proyecto necesita para funcionar.</td></tr>
     <tr><td>Observabilidad / trazas</td><td>Poder ver paso a paso qué hizo el modelo y por qué.</td></tr>
     <tr><td>Notebook</td><td>Documento que mezcla texto y código ejecutable por pedazos.</td></tr>
+    <tr><td>Kernel</td><td>El motor de Python que ejecuta las celdas de un notebook. Debe ser el del <code>.venv</code>.</td></tr>
+    <tr><td>Commit</td><td>Una foto del proyecto en un momento dado, con una nota de qué cambió.</td></tr>
+    <tr><td>Remoto / push</td><td>La copia del proyecto en internet (GitHub) y la acción de subirle los cambios.</td></tr>
     <tr><td>Control de versiones (Git)</td><td>Historial de cambios del proyecto, con posibilidad de volver atrás.</td></tr>
   </table>
 </section>
