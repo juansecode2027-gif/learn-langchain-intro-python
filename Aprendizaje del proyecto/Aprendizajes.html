@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprendizajes · Academia 1 LangChain</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1c2230; --muted:#5b6475; --line:#e3e6ef;
+    --accent:#2f5bea; --accent-soft:#e8eeff; --tech:#7a3ff2; --tech-soft:#f1eaff;
+    --nat:#0f8a5f; --nat-soft:#e5f6ee; --goal:#b26a00; --goal-soft:#fff3dd;
+    --code:#10141f; --code-ink:#e6e9f2;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0f1219; --card:#171b26; --ink:#e8ebf3; --muted:#9aa3b6; --line:#272d3d;
+      --accent:#7c9bff; --accent-soft:#1d2644; --tech:#b794ff; --tech-soft:#26203d;
+      --nat:#4fd6a0; --nat-soft:#12302a; --goal:#ffc266; --goal-soft:#3a2d12;
+      --code:#0a0d14; --code-ink:#dfe3ee;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 96px}
+  header{padding:56px 0 24px}
+  header h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.15;margin:0 0 8px}
+  header p{color:var(--muted);margin:0;font-size:1.1rem}
+  .meta{margin-top:14px;font-size:.9rem;color:var(--muted)}
+  nav#indice{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:16px 0 40px}
+  nav#indice h2{margin:0 0 10px;font-size:1.1rem}
+  nav#indice ol{margin:0;padding-left:22px;columns:1}
+  @media(min-width:700px){nav#indice ol{columns:2;column-gap:32px}}
+  nav#indice li{margin:4px 0;break-inside:avoid}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  section.paso{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin:0 0 24px;scroll-margin-top:16px}
+  section.paso h2{margin:0 0 4px;font-size:1.35rem}
+  .num{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;min-width:30px;height:30px;line-height:30px;text-align:center;font-size:.95rem;margin-right:8px}
+  section.paso h3{margin:20px 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .dic{display:grid;gap:10px;grid-template-columns:1fr;margin:10px 0}
+  @media(min-width:700px){.dic{grid-template-columns:1fr 1fr}}
+  .dic div{border-radius:10px;padding:10px 14px;font-size:.95rem}
+  .dic .t{background:var(--tech-soft);border-left:4px solid var(--tech)}
+  .dic .n{background:var(--nat-soft);border-left:4px solid var(--nat)}
+  .dic b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+  .dic .t b{color:var(--tech)} .dic .n b{color:var(--nat)}
+  .objetivo{background:var(--goal-soft);border-left:4px solid var(--goal);border-radius:10px;padding:12px 16px;margin-top:14px}
+  .objetivo b{color:var(--goal)}
+  pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+  p code,li code,td code{background:var(--accent-soft);padding:1px 6px;border-radius:5px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .estado{font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--nat-soft);color:var(--nat);white-space:nowrap}
+  .estado.pend{background:var(--goal-soft);color:var(--goal)}
+  .leyenda{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;margin:0 0 28px}
+  .leyenda span{padding:4px 10px;border-radius:999px}
+  .clave{border:1px solid var(--line);border-radius:12px;padding:6px 18px 16px;margin:14px 0}
+  .clave h4{margin:12px 0 4px;font-size:1.05rem}
+  .clave h4 .sub{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 8px;margin-right:6px;font-size:.9rem}
+  .clave .intro{margin:4px 0 8px}
+  .clave .dic{margin:8px 0 0}
+  .donde{margin:0 0 8px;font-size:.95rem}
+  .donde b{color:var(--goal)}
+  .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--nat-soft);color:var(--nat)}
+  .tag.req{background:var(--goal-soft);color:var(--goal)}
+  #arriba{position:fixed;right:16px;bottom:16px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 .95rem system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  #arriba:hover{filter:brightness(1.1)}
+  #arriba:focus-visible,a:focus-visible{outline:3px solid var(--goal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap" id="inicio">
+
+<header>
+  <h1>Aprendizajes del proyecto</h1>
+  <p>Academia 1 · Foundation: Introduction to LangChain (Python)</p>
+  <div class="meta">Registro cronológico, paso a paso · Creado el 2026-11-18</div>
+</header>
+
+<nav id="indice" aria-label="Índice">
+  <h2>Índice</h2>
+  <ol>
+    <li><a href="#p1">Definir el objetivo de la Academia</a></li>
+    <li><a href="#p2">Leer la guía oficial de preparación</a></li>
+    <li><a href="#p3">Revisar las herramientas ya instaladas</a></li>
+    <li><a href="#p4">Instalar uv</a></li>
+    <li><a href="#p5">Instalar extensiones de VS Code</a></li>
+    <li><a href="#p6">Crear el proyecto con uv init</a></li>
+    <li><a href="#p7">Instalar las librerías con uv add</a></li>
+    <li><a href="#p8">Proteger las claves: .env.example y .gitignore</a></li>
+    <li><a href="#p9">Agregar el proveedor Anthropic</a></li>
+    <li><a href="#p10">Verificar que el entorno funciona</a></li>
+    <li><a href="#p11">Completar las claves del curso y crear el .env</a></li>
+    <li><a href="#p12">Primer notebook "hello world" y elegir el kernel</a></li>
+    <li><a href="#pendiente">Lo que falta por hacer</a></li>
+    <li><a href="#glosario">Glosario rápido</a></li>
+  </ol>
+</nav>
+
+<div class="leyenda" aria-label="Leyenda de colores">
+  <span style="background:var(--tech-soft);color:var(--tech)">Palabra técnica</span>
+  <span style="background:var(--nat-soft);color:var(--nat)">Dicho en palabras naturales</span>
+  <span style="background:var(--goal-soft);color:var(--goal)">Objetivo principal</span>
+</div>
+
+<section class="paso" id="p1">
+  <h2><span class="num">1</span>Definir el objetivo de la Academia</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se estableció que esta Academia es para <strong>poner en práctica</strong> lo que se ve en el curso de LangChain, de forma muy práctica, y se pidió un checklist de lo necesario con el enlace de descarga de cada herramienta.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Checklist de prerrequisitos</div>
+    <div class="n"><b>Natural</b>La lista de cosas que debo tener listas antes de empezar a programar.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Sin un objetivo claro se instala de más o de menos. Decir "es práctica" marca que no queremos solo leer: queremos ejecutar código real.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> tener un norte claro (aprender haciendo) que decida qué se instala y qué no.</div>
+</section>
+
+<section class="paso" id="p2">
+  <h2><span class="num">2</span>Leer la guía oficial de preparación</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se consultó la página "Getting set up" del curso, la documentación de instalación de LangChain y la de uv, para sacar de ahí los requisitos reales en lugar de adivinarlos.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Documentación oficial / fuente primaria</div>
+    <div class="n"><b>Natural</b>Lo que dice el propio fabricante, no lo que alguien recuerda de memoria.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>LangChain cambia rápido. Las versiones y pasos de hace un año pueden estar obsoletos; la fuente oficial es la que está al día.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> construir el checklist sobre información confiable y vigente.</div>
+</section>
+
+<section class="paso" id="p3">
+  <h2><span class="num">3</span>Revisar las herramientas ya instaladas</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se confirmaron versiones de lo que el equipo ya tenía, para instalar solo lo que faltara.</p>
+  <table>
+    <tr><th>Herramienta</th><th>Versión</th><th>Estado</th></tr>
+    <tr><td>Windows 11</td><td>—</td><td><span class="estado">listo</span></td></tr>
+    <tr><td>Python</td><td>3.12.10</td><td><span class="estado">listo</span></td></tr>
+    <tr><td>VS Code</td><td>1.147.0</td><td><span class="estado">listo</span></td></tr>
+    <tr><td>Git</td><td>2.54</td><td><span class="estado">listo</span></td></tr>
+  </table>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Auditoría del entorno</div>
+    <div class="n"><b>Natural</b>Mirar qué herramientas ya tengo antes de comprar o instalar otras.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Reinstalar lo que ya existe puede crear versiones duplicadas y conflictos. Primero se mira, después se completa.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> conocer el punto de partida y evitar trabajo repetido.</div>
+</section>
+
+<section class="paso" id="p4">
+  <h2><span class="num">4</span>Instalar uv</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se instaló <code>uv</code> (versión 0.13.9) como gestor de entornos y dependencias.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Gestor de paquetes y entornos virtuales (uv)</div>
+    <div class="n"><b>Natural</b>Un "administrador de la caja de herramientas" del proyecto: descarga las librerías y las guarda en una caja propia, separada del resto del computador.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>uv es muy rápido y deja registradas las versiones exactas de cada librería, de modo que el proyecto se puede reproducir en otro equipo.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> tener una forma ordenada y repetible de manejar las librerías de Python.</div>
+</section>
+
+<section class="paso" id="p5">
+  <h2><span class="num">5</span>Instalar extensiones de VS Code</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se instalaron las extensiones de <strong>Python</strong> y <strong>Jupyter</strong> en VS Code.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Extensión Jupyter / notebooks (.ipynb)</div>
+    <div class="n"><b>Natural</b>Cuadernos donde escribo un pedacito de código, lo ejecuto y veo el resultado justo debajo, como una libreta que responde.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>El curso trabaja con ejercicios interactivos. Con las extensiones, VS Code autocompleta Python y ejecuta notebooks sin salir del editor.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> poder practicar en un solo lugar: escribir, ejecutar y ver resultados.</div>
+</section>
+
+<section class="paso" id="p6">
+  <h2><span class="num">6</span>Crear el proyecto con uv init</h2>
+  <h3>Qué se hizo</h3>
+<pre><code>uv init --python 3.12 --name foundation-langchain</code></pre>
+  <p>Esto generó <code>pyproject.toml</code>, <code>.python-version</code>, <code>README.md</code> y la carpeta <code>src/foundation_langchain/</code>.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Inicializar proyecto y fijar versión de Python</div>
+    <div class="n"><b>Natural</b>Crear la carpeta del proyecto con su "ficha técnica" (<code>pyproject.toml</code>) y decir de una vez con qué Python trabaja.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Fijar Python 3.12 evita que el proyecto se rompa si mañana el computador actualiza a otra versión.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> tener un proyecto con identidad propia y reproducible, no un montón de archivos sueltos.</div>
+</section>
+
+<section class="paso" id="p7">
+  <h2><span class="num">7</span>Instalar las librerías con uv add</h2>
+  <h3>Qué se hizo</h3>
+<pre><code>uv add langchain langchain-openai python-dotenv jupyter ipykernel langsmith</code></pre>
+  <table>
+    <tr><th>Librería</th><th>En palabras naturales</th></tr>
+    <tr><td><code>langchain</code></td><td>El marco principal para construir apps con modelos de lenguaje (v1.5.1).</td></tr>
+    <tr><td><code>langchain-openai</code></td><td>El "enchufe" para hablar con los modelos de OpenAI.</td></tr>
+    <tr><td><code>python-dotenv</code></td><td>Lee las claves secretas desde un archivo y las entrega al programa.</td></tr>
+    <tr><td><code>jupyter</code> / <code>ipykernel</code></td><td>El motor que ejecuta los notebooks.</td></tr>
+    <tr><td><code>langsmith</code></td><td>La "caja negra" que graba qué hizo el modelo, para poder revisarlo.</td></tr>
+  </table>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Dependencias + archivo de bloqueo (<code>uv.lock</code>)</div>
+    <div class="n"><b>Natural</b>La lista de ingredientes con la cantidad exacta de cada uno, para repetir la receta idéntica cuando se quiera.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Son las piezas mínimas que el curso necesita: el marco, un modelo, manejo de claves, notebooks y observabilidad.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> dejar el entorno con todo lo necesario para ejecutar los ejercicios del curso.</div>
+</section>
+
+<section class="paso" id="p8">
+  <h2><span class="num">8</span>Proteger las claves: .env.example y .gitignore</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se creó <code>.env.example</code> (plantilla sin claves reales) y un <code>.gitignore</code> que incluye la línea <code>.env</code>.</p>
+<pre><code># .env.example  (plantilla, sí se sube a Git)
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+LANGSMITH_API_KEY=
+LANGSMITH_TRACING=true
+LANGSMITH_PROJECT=foundation-langchain</code></pre>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Variables de entorno y exclusión de secretos del control de versiones</div>
+    <div class="n"><b>Natural</b>Las claves son como la contraseña del banco: se guardan en un cajón privado (<code>.env</code>) y se le dice a Git que nunca copie ese cajón.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Una clave de API subida a un repositorio puede ser usada por otros y generar cobros a tu nombre. La plantilla muestra qué claves hacen falta sin exponer ninguna.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> que el proyecto sea compartible sin filtrar secretos.</div>
+</section>
+
+<section class="paso" id="p9">
+  <h2><span class="num">9</span>Agregar el proveedor Anthropic</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se añadió <code>langchain-anthropic</code> a las dependencias y <code>ANTHROPIC_API_KEY</code> a la plantilla, con la nota "elige al menos un proveedor".</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Integración con un segundo proveedor de modelos</div>
+    <div class="n"><b>Natural</b>Poder elegir entre dos "cerebros" (OpenAI o Claude) con el mismo código de LangChain.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Así no dependes de una sola cuenta: con una clave de cualquiera de los dos puedes completar los ejercicios. Además, es una de las ideas centrales de LangChain: cambiar de modelo sin reescribir todo.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> flexibilidad; no quedar bloqueado si solo tienes clave de un proveedor.</div>
+</section>
+
+<section class="paso" id="p10">
+  <h2><span class="num">10</span>Verificar que el entorno funciona</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se ejecutó Python desde el <code>.venv</code> importando todas las librerías.</p>
+<pre><code>import langchain, langchain_openai, langchain_anthropic, langsmith, dotenv, ipykernel
+print(langchain.__version__)   # 1.5.1</code></pre>
+  <p>Resultado: todo importó sin errores.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Prueba de humo (smoke test)</div>
+    <div class="n"><b>Natural</b>Encender el aparato una vez, solo para confirmar que prende, antes de usarlo en serio.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Es mejor descubrir ahora un fallo de instalación que en medio de un ejercicio, sin saber si el error es del código o del entorno.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> tener certeza de que la base está sana antes de construir encima.</div>
+</section>
+
+<section class="paso" id="p11">
+  <h2><span class="num">11</span>Completar las claves del curso y crear el .env</h2>
+  <h3>Qué se hizo</h3>
+  <p>Al ver el video "Getting Set Up" del curso se comparó su <code>.env</code> con nuestra plantilla. Faltaban dos claves, así que se agregaron <code>GOOGLE_API_KEY</code> y <code>TAVILY_API_KEY</code> a <code>.env.example</code>, se dejó comentada la línea <code>LANGSMITH_ENDPOINT</code> y se creó el archivo real <code>.env</code> (copia vacía de la plantilla, ignorada por Git).</p>
+<pre><code># .env.example  (versión final)
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+GOOGLE_API_KEY=
+
+TAVILY_API_KEY=
+
+LANGSMITH_API_KEY=
+LANGSMITH_TRACING=true
+LANGSMITH_PROJECT=foundation-langchain
+# LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com</code></pre>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Variables de entorno con credenciales de proveedores externos (API keys)</div>
+    <div class="n"><b>Natural</b>Una llave por cada servicio al que el proyecto va a tocar la puerta; cada una abre una puerta distinta.</div>
+  </div>
+  <h3>Para qué sirve cada clave</h3>
+  <p>Cada clave tiene un papel distinto dentro de los objetivos del curso. De la 11.1 a la 11.3 son los "cerebros" (modelos de lenguaje), la 11.4 son los "ojos" del agente, y de la 11.5 a la 11.8 son la "caja negra" para ver qué hizo.</p>
+
+  <div class="clave">
+    <h4><span class="sub">11.1</span><code>OPENAI_API_KEY</code> <span class="tag req">imprescindible</span></h4>
+    <p class="intro"><b>Por qué se usa:</b> casi todos los ejercicios necesitan un modelo que razone y responda, y el curso usa GPT de OpenAI como cerebro principal. Es la clave que el video marca como <i>Required</i>. Se paga por uso (tokens).</p>
+    <p class="donde"><b>Dónde conseguirla:</b> <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> → "Create new secret key". Necesita saldo cargado en la cuenta.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Credencial del proveedor de LLM de OpenAI, consumida por <code>langchain-openai</code></div>
+      <div class="n"><b>Natural</b>La llave para que tu código le hable a GPT.</div>
+    </div>
+  </div>
+
+  <div class="clave">
+    <h4><span class="sub">11.2</span><code>ANTHROPIC_API_KEY</code> <span class="tag">opcional</span></h4>
+    <p class="intro"><b>Por qué se usa:</b> el curso la usa una sola vez, en el Módulo 1, Lección 1, para demostrar que se puede cambiar de modelo sin reescribir el código. Si ya tienes la de OpenAI, puede quedar vacía.</p>
+    <p class="donde"><b>Dónde conseguirla:</b> <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com/settings/keys</a> → "Create Key".</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Credencial del proveedor Anthropic, consumida por <code>langchain-anthropic</code></div>
+      <div class="n"><b>Natural</b>La llave para usar Claude en vez de GPT.</div>
+    </div>
+  </div>
+
+  <div class="clave">
+    <h4><span class="sub">11.3</span><code>GOOGLE_API_KEY</code> <span class="tag">opcional</span></h4>
+    <p class="intro"><b>Por qué se usa:</b> sirve para el mismo ejemplo de intercambiar modelos, ahora con Gemini de Google. Todavía no está instalado su conector (<code>langchain-google-genai</code>); solo se instalará si el curso lo pide.</p>
+    <p class="donde"><b>Dónde conseguirla:</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → "Create API key" (Google AI Studio).</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Credencial de la API de Google para los modelos Gemini</div>
+      <div class="n"><b>Natural</b>La llave para usar el modelo de Google.</div>
+    </div>
+  </div>
+
+  <div class="clave">
+    <h4><span class="sub">11.4</span><code>TAVILY_API_KEY</code> <span class="tag req">imprescindible</span></h4>
+    <p class="intro"><b>Por qué se usa:</b> el curso enseña a construir agentes que usan herramientas. Tavily es la herramienta de búsqueda web: el modelo decide "necesito buscar esto", la llama y usa el resultado para responder con información actual. El video la marca como <i>Required</i>. Aún falta instalar su paquete de Python.</p>
+    <p class="donde"><b>Dónde conseguirla:</b> <a href="https://app.tavily.com" target="_blank" rel="noopener">app.tavily.com</a> → crea cuenta y copia la clave del panel (<i>API Keys</i>). Tiene un plan gratuito.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Credencial de Tavily, servicio de búsqueda para agentes, expuesto en LangChain como una <i>tool</i></div>
+      <div class="n"><b>Natural</b>Los ojos del agente en internet: así no depende solo de lo que aprendió.</div>
+    </div>
+  </div>
+
+  <div class="clave">
+    <h4><span class="sub">11.5</span><code>LANGSMITH_API_KEY</code> <span class="tag">recomendada</span></h4>
+    <p class="intro"><b>Por qué se usa:</b> para ver por dentro cada ejecución: qué se le preguntó al modelo, qué herramientas llamó, cuánto tardó y cuánto costó. Ayuda a depurar y a entender por qué un agente respondió algo. Es opcional, pero muy útil para aprender.</p>
+    <p class="donde"><b>Dónde conseguirla:</b> <a href="https://smith.langchain.com/settings" target="_blank" rel="noopener">smith.langchain.com/settings</a> → "API Keys". Si tu cuenta está en Europa: <a href="https://eu.smith.langchain.com/settings" target="_blank" rel="noopener">eu.smith.langchain.com/settings</a>.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Credencial de LangSmith, plataforma de observabilidad y evaluación de LangChain</div>
+      <div class="n"><b>Natural</b>La caja negra del avión: graba el vuelo paso a paso.</div>
+    </div>
+  </div>
+
+  <div class="clave">
+    <h4><span class="sub">11.6</span><code>LANGSMITH_TRACING</code></h4>
+    <p class="intro"><b>Por qué se usa:</b> controla si las grabaciones se envían o no. Está en <code>true</code>; si no se va a poner la clave de LangSmith, conviene cambiarlo a <code>false</code> para evitar avisos de error.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Bandera booleana que activa el envío de <i>traces</i></div>
+      <div class="n"><b>Natural</b>El interruptor de "grabar sí o no".</div>
+    </div>
+  </div>
+
+  <div class="clave">
+    <h4><span class="sub">11.7</span><code>LANGSMITH_PROJECT</code></h4>
+    <p class="intro"><b>Por qué se usa:</b> para que las ejecuciones de este curso queden agrupadas aparte y no se mezclen con otros proyectos. Aquí se llama <code>foundation-langchain</code> (el curso usa <code>lca-lc-foundation</code>; el nombre da igual).</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Nombre del proyecto de LangSmith donde se agrupan las trazas</div>
+      <div class="n"><b>Natural</b>La etiqueta de la carpeta donde se guardan las grabaciones.</div>
+    </div>
+  </div>
+
+  <div class="clave">
+    <h4><span class="sub">11.8</span><code>LANGSMITH_ENDPOINT</code> <span class="tag">comentada</span></h4>
+    <p class="intro"><b>Por qué se usa:</b> solo hace falta si la cuenta de LangSmith se creó en la instancia de Europa. Si no, se deja comentada.</p>
+    <p class="donde"><b>Cómo saberlo:</b> si entras por <a href="https://eu.smith.langchain.com" target="_blank" rel="noopener">eu.smith.langchain.com</a> estás en la instancia EU; si entras por <a href="https://smith.langchain.com" target="_blank" rel="noopener">smith.langchain.com</a>, no hace falta.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>URL del servidor de LangSmith</div>
+      <div class="n"><b>Natural</b>La dirección del edificio, solo cambia si tu cuenta quedó en Europa.</div>
+    </div>
+  </div>
+
+  <h3>Resumen de prioridad</h3>
+  <table>
+    <tr><th>Prioridad</th><th>Claves</th></tr>
+    <tr><td>Imprescindibles</td><td><code>OPENAI_API_KEY</code>, <code>TAVILY_API_KEY</code></td></tr>
+    <tr><td>Recomendada</td><td><code>LANGSMITH_API_KEY</code></td></tr>
+    <tr><td>Opcionales</td><td><code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_API_KEY</code></td></tr>
+  </table>
+  <h3>Por qué se hizo</h3>
+  <p>Mejor dejar la plantilla igual a lo que pide el curso desde ahora, que descubrir a mitad de una lección que falta una clave. Y entender para qué sirve cada una evita pegar claves sin saber qué abren.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> tener el <code>.env</code> listo y saber exactamente qué clave habilita qué parte del curso.</div>
+</section>
+
+<section class="paso" id="p12">
+  <h2><span class="num">12</span>Primer notebook "hello world" y elegir el kernel</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se creó <code>notebooks/01-hello-world.ipynb</code> con dos celdas: la primera carga las claves del <code>.env</code> y la segunda crea un modelo de Anthropic y le hace una pregunta. Al ejecutarlo, VS Code usó el Python global (3.12.10) y pidió instalar <code>ipykernel</code>; en vez de instalar, se cambió el kernel al <code>.venv</code> del proyecto y se fijó en <code>.vscode/settings.json</code>.</p>
+<pre><code># Celda 1
+from dotenv import load_dotenv
+load_dotenv()                      # devuelve True si encontró el .env
+
+# Celda 2
+from langchain.chat_models import init_chat_model
+model = init_chat_model("anthropic:claude-sonnet-5-5")
+respuesta = model.invoke("Di hola en una frase")
+print(respuesta.content)
+
+# .vscode/settings.json
+"python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe"</code></pre>
+  <p>Resultado: la celda 1 devolvió <code>True</code> y la celda 2 imprimió la respuesta del modelo.</p>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b><code>load_dotenv()</code>: carga variables de entorno desde <code>.env</code></div>
+    <div class="n"><b>Natural</b>Pasar las llaves del cajón secreto al programa sin escribirlas en el código.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b><code>init_chat_model("proveedor:modelo")</code> y <code>.invoke()</code></div>
+    <div class="n"><b>Natural</b>Elegir con quién hablar y mandarle la pregunta; vuelve un mensaje cuyo texto está en <code>.content</code>.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Kernel de Jupyter e intérprete de Python</div>
+    <div class="n"><b>Natural</b>El motor que ejecuta las celdas. Tiene que ser el del <code>.venv</code>, que es donde están instaladas las librerías.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Es la prueba de punta a punta: la clave sirve, la librería está instalada y el modelo responde. Instalar <code>ipykernel</code> en el Python global habría "arreglado" el aviso pero dejado el notebook sin langchain; la causa real era el kernel equivocado.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> confirmar que desde un notebook del proyecto se puede hablar con un modelo, antes de empezar el Módulo 1 del curso.</div>
+</section>
+
+<section class="paso" id="pendiente">
+  <h2>Lo que falta por hacer</h2>
+  <table>
+    <tr><th>Pendiente</th><th>Dónde</th><th>Estado</th></tr>
+    <tr><td>Crear el <code>.env</code> a partir de <code>.env.example</code></td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Pegar en <code>.env</code> la clave de OpenAI (o Anthropic)</td><td><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> · <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic</a></td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Pegar en <code>.env</code> la clave de Tavily (búsqueda web)</td><td><a href="https://app.tavily.com" target="_blank" rel="noopener">tavily.com</a></td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Instalar el paquete de Tavily con <code>uv add</code> cuando el curso lo pida</td><td>Este proyecto</td><td><span class="estado pend">pendiente</span></td></tr>
+    <tr><td>Clave de LangSmith (opcional al inicio)</td><td><a href="https://smith.langchain.com/settings" target="_blank" rel="noopener">smith.langchain.com</a></td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Primer notebook "hello world" que valide la clave</td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Primer commit en Git</td><td>Este proyecto</td><td><span class="estado pend">pendiente</span></td></tr>
+  </table>
+</section>
+
+<section class="paso" id="glosario">
+  <h2>Glosario rápido</h2>
+  <table>
+    <tr><th>Técnico</th><th>Natural</th></tr>
+    <tr><td>API key</td><td>Contraseña que te identifica ante el proveedor del modelo y le permite cobrarte.</td></tr>
+    <tr><td>Entorno virtual (<code>.venv</code>)</td><td>Caja aislada con las librerías de este proyecto únicamente.</td></tr>
+    <tr><td>Dependencia</td><td>Una librería de otros que tu proyecto necesita para funcionar.</td></tr>
+    <tr><td>Observabilidad / trazas</td><td>Poder ver paso a paso qué hizo el modelo y por qué.</td></tr>
+    <tr><td>Notebook</td><td>Documento que mezcla texto y código ejecutable por pedazos.</td></tr>
+    <tr><td>Control de versiones (Git)</td><td>Historial de cambios del proyecto, con posibilidad de volver atrás.</td></tr>
+  </table>
+</section>
+
+</div>
+
+<button id="arriba" type="button" aria-label="Volver al índice" onclick="document.getElementById('indice').scrollIntoView({behavior:'smooth'})">↑ Volver al índice</button>
+</body>
+</html>

@@ -1,0 +1,25 @@
+[project]
+name = "foundation-langchain"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "juansecode2026-byte", email = "juansecode2026@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "langchain>=1.5.1",
+    "langchain-anthropic>=1.7.11",
+    "langchain-openai>=1.8.2",
+    "langsmith>=0.15.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+foundation-langchain = "foundation_langchain:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
