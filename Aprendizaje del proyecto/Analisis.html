@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis · Academia 1 LangChain</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1c2230; --muted:#5b6475; --line:#e3e6ef;
+    --accent:#2f5bea; --accent-soft:#e8eeff; --tech:#7a3ff2; --tech-soft:#f1eaff;
+    --nat:#0f8a5f; --nat-soft:#e5f6ee; --goal:#b26a00; --goal-soft:#fff3dd;
+    --code:#10141f; --code-ink:#e6e9f2;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0f1219; --card:#171b26; --ink:#e8ebf3; --muted:#9aa3b6; --line:#272d3d;
+      --accent:#7c9bff; --accent-soft:#1d2644; --tech:#b794ff; --tech-soft:#26203d;
+      --nat:#4fd6a0; --nat-soft:#12302a; --goal:#ffc266; --goal-soft:#3a2d12;
+      --code:#0a0d14; --code-ink:#dfe3ee;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 96px}
+  header{padding:56px 0 24px}
+  header h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.15;margin:0 0 8px}
+  header p{color:var(--muted);margin:0;font-size:1.1rem}
+  .meta{margin-top:14px;font-size:.9rem;color:var(--muted)}
+  nav#indice{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:16px 0 40px}
+  nav#indice h2{margin:0 0 10px;font-size:1.1rem}
+  nav#indice ol{margin:0;padding-left:22px;columns:1}
+  @media(min-width:700px){nav#indice ol{columns:2;column-gap:32px}}
+  nav#indice li{margin:4px 0;break-inside:avoid}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  section.paso{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin:0 0 24px;scroll-margin-top:16px}
+  section.paso h2{margin:0 0 4px;font-size:1.35rem}
+  .num{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;min-width:30px;height:30px;line-height:30px;text-align:center;font-size:.95rem;margin-right:8px}
+  section.paso h3{margin:20px 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .dic{display:grid;gap:10px;grid-template-columns:1fr;margin:10px 0}
+  @media(min-width:700px){.dic{grid-template-columns:1fr 1fr}}
+  .dic div{border-radius:10px;padding:10px 14px;font-size:.95rem}
+  .dic .t{background:var(--tech-soft);border-left:4px solid var(--tech)}
+  .dic .n{background:var(--nat-soft);border-left:4px solid var(--nat)}
+  .dic b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+  .dic .t b{color:var(--tech)} .dic .n b{color:var(--nat)}
+  .objetivo{background:var(--goal-soft);border-left:4px solid var(--goal);border-radius:10px;padding:12px 16px;margin-top:14px}
+  .objetivo b{color:var(--goal)}
+  pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+  p code,li code,td code{background:var(--accent-soft);padding:1px 6px;border-radius:5px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .estado{font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--nat-soft);color:var(--nat);white-space:nowrap}
+  .estado.pend{background:var(--goal-soft);color:var(--goal)}
+  .leyenda{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;margin:0 0 28px}
+  .leyenda span{padding:4px 10px;border-radius:999px}
+  .clave{border:1px solid var(--line);border-radius:12px;padding:6px 18px 16px;margin:14px 0}
+  .clave h4{margin:12px 0 4px;font-size:1.05rem}
+  .clave h4 .sub{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 8px;margin-right:6px;font-size:.9rem}
+  .clave .intro{margin:4px 0 8px}
+  .clave .dic{margin:8px 0 0}
+  .donde{margin:0 0 8px;font-size:.95rem}
+  .donde b{color:var(--goal)}
+  .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--nat-soft);color:var(--nat)}
+  .tag.req{background:var(--goal-soft);color:var(--goal)}
+  #arriba{position:fixed;right:16px;bottom:16px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 .95rem system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  #arriba:hover{filter:brightness(1.1)}
+  #arriba:focus-visible,a:focus-visible{outline:3px solid var(--goal);outline-offset:2px}
+
+  nav#indice ol ol{columns:1}
+  .tema{margin:40px 0 16px;font-size:1.7rem;line-height:1.2}
+  .ruta{font-size:.85rem;color:var(--muted);margin:0 0 4px}
+  section.paso h4{margin:18px 0 4px;font-size:1.02rem}
+  figure{margin:14px 0}
+  figure img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+  figcaption{font-size:.88rem;color:var(--muted);margin-top:6px}
+  .tabla{overflow-x:auto}
+  .barra{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
+  .barra span{display:block;height:100%}
+  .m{background:var(--accent)} .h{background:var(--goal)} .p{background:var(--muted)}
+  .ley{font-size:.88rem;color:var(--muted);margin:0 0 10px}
+  .ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}
+  .ley i:first-child{margin-left:0}
+
+  .grupos{display:grid;gap:14px;grid-template-columns:1fr}
+  .grupo{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:12px 16px;background:var(--bg)}
+  .grupo h3{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:1.02rem}
+  .grupo h4{margin:12px 0 2px;font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  nav#indice .grupo ol,nav#indice .grupo ul{columns:1;margin:0}
+  nav#indice .grupo ul{list-style:none;padding-left:6px}
+  @media(min-width:700px){nav#indice .sub2{columns:2;column-gap:28px} nav#indice .sub2>div{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap" id="inicio">
+<header>
+  <h1>Análisis de resultados</h1>
+  <p>Academia 1 · LangChain y LangSmith · 2 temas</p>
+  <div class="meta">Cada captura analizada se agrega dentro de su tema · Creado el 2026-11-23 · <a href="Aprendizajes.html">Ir a Aprendizajes</a></div>
+</header>
+<nav id="indice" aria-label="Índice">
+  <h2>Índice</h2>
+  <div class="grupos">
+<div class="grupo"><h3><a href="#t1">Tema 1. LangSmith: leer las trazas</a></h3><div class="sub2"><div><h4>Resultados</h4><ul><li><a href="#s11">1.1 Las capturas analizadas</a></li><li><a href="#s12">1.2 Los tres primeros resultados, comparados</a></li></ul></div><div><h4>Velocidad y gasto</h4><ul><li><a href="#s13">1.3 Latencia (<em>Latency</em>)</a></li><li><a href="#s14">1.4 Tokens</a></li><li><a href="#s15">1.5 Costo (<em>Cost</em>)</a></li><li><a href="#s16">1.6 Primer token (<em>First Token</em>)</a></li></ul></div><div><h4>Calidad</h4><ul><li><a href="#s17">1.7 Dataset</a></li><li><a href="#s18">1.8 Cola de anotación (<em>Annotation Queue</em>)</a></li><li><a href="#s111">1.11 Feedback</a></li></ul></div><div><h4>Organización</h4><ul><li><a href="#s19">1.9 Etiquetas (<em>Tags</em>)</a></li><li><a href="#s110">1.10 Metadata</a></li></ul></div><div><h4>Conclusiones</h4><ul><li><a href="#s112">1.12 Cómo usar todo junto</a></li><li><a href="#s113">1.13 Experimento: dos optimizaciones medidas</a></li><li><a href="#s114">1.14 Origen de las trazas y panel de estadísticas</a></li><li><a href="#s115">1.15 Tu primer dataset: chef-pruebas</a></li><li><a href="#s116">1.16 El Playground en modo evaluación</a></li><li><a href="#s117">1.17 El resumen del proyecto (Overview)</a></li><li><a href="#s118">1.18 Preparar el Playground a mano</a></li><li><a href="#s119">1.19 Modo comparación: columnas A y B</a></li><li><a href="#s120">1.20 Studio en la web: crear un agente</a></li><li><a href="#s121">1.21 System del chef y modelo Claude</a></li><li><a href="#s122">1.22 Guardar el prompt</a></li><li><a href="#s123">1.23 Prompt guardado y variable enlazada</a></li><li><a href="#s124">1.24 Commit: guardar una nueva versión</a></li><li><a href="#s125">1.25 Prompt listo con Haiku</a></li><li><a href="#s126">1.26 Evaluate Mode antes de elegir el dataset</a></li><li><a href="#s127">1.27 Dataset cargado: listo para ejecutar</a></li><li><a href="#s128">1.28 Primer experimento: todas las filas fallan</a></li><li><a href="#s129">1.29 Crear una clave nueva</a></li><li><a href="#s130">1.30 Dos claves distintas</a></li><li><a href="#s131">1.31 Primer experimento exitoso</a></li></ul></div></div></div>
+<div class="grupo"><h3><a href="#t2">Tema 2. Chef Personal: herramienta e instrucciones</a></h3><ul><li><a href="#s21">2.1 La captura analizada</a></li><li><a href="#s22">2.2 La herramienta web_search</a></li><li><a href="#s23">2.3 Las instrucciones: system_prompt</a></li><li><a href="#s24">2.4 Cómo se conectan</a></li><li><a href="#s25">2.5 Cómo funciona en LangGraph Studio</a></li></ul></div>
+  </div>
+</nav>
+<h2 class="tema" id="t1">Tema 1. LangSmith: leer las trazas</h2>
+<section class="paso" id="s11">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.1</span> Las capturas analizadas</h2>
+  <p>Son de tu proyecto <code>foundation-langchain</code>, sección <em>Tracing</em>, del 23/11/2026. Cada fila es una <strong>traza</strong>: una ejecución completa del agente, desde la pregunta hasta la respuesta.</p>
+  <figure><img src="imagenes-analisis/01-trazas-vista-general.png" alt="Lista de trazas con nombre, entrada, salida, error, hora y latencia" loading="lazy"><figcaption>Imagen 1. Qué se preguntó, qué respondió y si falló.</figcaption></figure>
+  <figure><img src="imagenes-analisis/02-trazas-latencia-tokens-costo.png" alt="Lista de trazas con latencia, dataset, anotación, tokens, costo y primer token" loading="lazy"><figcaption>Imagen 2. La misma tabla, desplazada: tiempo, tokens y costo.</figcaption></figure>
+  <figure><img src="imagenes-analisis/03-trazas-metadata.png" alt="Lista de trazas desplazada hasta las columnas tags, metadata y feedback" loading="lazy"><figcaption>Imagen 3. La misma tabla, más a la derecha: tags, metadata y feedback.</figcaption></figure>
+  <p>Las imágenes están recortadas para no mostrar datos de la cuenta. El detalle interno de cada fila se obtuvo de LangSmith, no solo de la captura.</p>
+</section>
+<section class="paso" id="s12">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.2</span> Los tres primeros resultados, comparados</h2>
+  <div class="tabla"><table>
+    <tr><th></th><th>Resultado 1</th><th>Resultado 2</th><th>Resultado 3</th></tr>
+    <tr><td><b>Qué se pidió</b></td><td>Qué cocinar con pollo y arroz</td><td>Describir una imagen</td><td>La capital de la Luna</td></tr>
+    <tr><td><b>Agente</b></td><td>Chef Personal (lección 5)</td><td>Escritor, con imagen (lección 4)</td><td>Escritor, solo texto (lección 4)</td></tr>
+    <tr><td><b>Latencia</b></td><td>7,02 s</td><td>7,93 s</td><td>4,28 s</td></tr>
+    <tr><td><b>Llamadas al modelo</b></td><td>2</td><td>1</td><td>1</td></tr>
+    <tr><td><b>Herramientas</b></td><td>1 (<code>web_search</code>)</td><td>0</td><td>0</td></tr>
+    <tr><td><b>Tokens de entrada</b></td><td>4.862</td><td>300</td><td>40</td></tr>
+    <tr><td><b>Tokens de salida</b></td><td>630</td><td>1.150</td><td>514</td></tr>
+    <tr><td><b>Tokens totales</b></td><td>5.492</td><td>1.450</td><td>554</td></tr>
+    <tr><td><b>Costo</b></td><td>US$ 0,0008012</td><td>US$ 0,0006050</td><td>US$ 0,0002610</td></tr>
+  </table></div>
+  <div class="objetivo"><b>Lo más importante:</b> el resultado 1 gastó casi 4 veces más tokens que el 2 y aun así fue más rápido. Más tokens no significa siempre más tiempo: importa si son de <em>entrada</em> (leer) o de <em>salida</em> (escribir).</div>
+</section>
+<section class="paso" id="s13">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.3</span> Latencia (<em>Latency</em>)</h2>
+  <h3>Qué significa</h3>
+  <p>El tiempo total desde que empezó la ejecución hasta que terminó. Suma todo: preparar el agente, llamar al modelo, ejecutar herramientas y volver a llamar al modelo.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Latencia de extremo a extremo de la traza</div><div class="n"><b>Natural</b>Cuánto esperaste desde que pediste hasta que te sirvieron.</div></div>
+  <h3>En tus resultados: por qué salió ese número</h3>
+  <p class="ley"><i class="m"></i>Modelo (Claude)<i class="h"></i>Herramienta (Tavily)<i class="p"></i>Preparación del agente</p>
+  <h4>1.3.1 Resultado 1: 7,02 s</h4>
+  <div class="barra" role="img" aria-label="Reparto del tiempo"><span class="p" style="width:3%"></span><span class="m" style="width:16.4%"></span><span class="h" style="width:39.4%"></span><span class="m" style="width:41.2%"></span></div>
+  <div class="tabla"><table>
+    <tr><th>Paso</th><th>Tiempo</th><th>Qué hizo</th></tr>
+    <tr><td>Preparación</td><td>0,21 s</td><td>Arrancar el grafo</td></tr>
+    <tr><td>Modelo, llamada 1</td><td>1,15 s</td><td>Decidir que tenía que buscar (97 tokens de salida)</td></tr>
+    <tr><td>Herramienta</td><td>2,77 s</td><td>Buscar recetas con Tavily</td></tr>
+    <tr><td>Modelo, llamada 2</td><td>2,88 s</td><td>Leer la búsqueda y escribir la respuesta (533 tokens de salida)</td></tr>
+  </table></div>
+  <p><b>A qué se debe:</b> son tres esperas, una detrás de otra. Casi el 40 % fue la búsqueda en internet, que no depende de Claude.</p>
+  <h4>1.3.2 Resultado 2: 7,93 s</h4>
+  <div class="barra" role="img" aria-label="Reparto del tiempo"><span class="m" style="width:100%"></span></div>
+  <p><b>A qué se debe:</b> una sola llamada que escribió mucho: 1.150 tokens de salida, de los cuales 380 fueron de razonamiento interno que no se ve. El modelo escribe un token tras otro, así que una respuesta larga tarda más.</p>
+  <h4>1.3.3 Resultado 3: 4,28 s</h4>
+  <div class="barra" role="img" aria-label="Reparto del tiempo"><span class="p" style="width:5%"></span><span class="m" style="width:95%"></span></div>
+  <p><b>A qué se debe:</b> es el mismo agente del resultado 2, pero escribió menos de la mitad (514 tokens, 113 de razonamiento). Por eso tardó cerca de la mitad.</p>
+  <h3>Para qué sirve</h3>
+  <p>Para encontrar el <strong>cuello de botella</strong>: si el tiempo se va en el modelo o en una herramienta. Cada caso se arregla distinto. Los colores (verde, naranja, rojo) marcan la velocidad, pero no comprobamos qué límites usa LangSmith.</p>
+  <div class="tabla"><table>
+    <tr><th>Si el tiempo se va en…</th><th>Qué podés hacer</th></tr>
+    <tr><td>El modelo, porque escribe mucho</td><td>Pedir respuestas cortas en el <code>system_prompt</code>, limitar <code>max_tokens</code> o usar un modelo más rápido</td></tr>
+    <tr><td>La herramienta</td><td>Pedir menos resultados, guardar búsquedas repetidas o cambiar de servicio</td></tr>
+    <tr><td>Demasiados pasos</td><td>Mejorar el prompt y la descripción de las herramientas para que necesite menos vueltas</td></tr>
+    <tr><td>No se puede bajar más</td><td>Usar <em>streaming</em>, para que la espera se sienta menor</td></tr>
+  </table></div>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque dice si el agente se puede usar de verdad. Un chat de 8 segundos cansa; un proceso nocturno de 8 segundos no molesta. Además señala qué paso conviene arreglar.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> pedir respuestas cortas. Baja el tiempo y el gasto a la vez.</li><li><b>Proceso:</b> atacar primero el paso más largo. En el resultado 1, la búsqueda (2,77 s) y la segunda llamada (2,88 s) pesan parecido.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Fija una meta, por ejemplo «9 de cada 10 respuestas en menos de 5 s».</li><li>Mira percentiles (p50 y p95) y no un caso suelto.</li><li>Ejecuta en paralelo las tareas que no dependen entre sí y guarda en caché las repetidas.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> agregar al <code>system_prompt</code> del escritor «máximo 100 palabras», ejecutarlo de nuevo y comparar con los 7,93 s.</div>
+</section>
+<section class="paso" id="s14">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.4</span> Tokens</h2>
+  <h3>Qué significa</h3><p>La cantidad de texto que el modelo leyó (entrada) y escribió (salida), sumando todas las llamadas de la traza. «5.492K» en la pantalla es 5.492 tokens.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Tokens de entrada + tokens de salida</div><div class="n"><b>Natural</b>Lo que leyó más lo que escribió, contado en pedacitos de palabra.</div></div>
+  <h3>En tus resultados</h3><ul><li><b>Resultado 1 (5.492):</b> la llamada 1 leyó 465. La 2 leyó 4.397, porque recibió de nuevo todo lo anterior <strong>más el resultado de Tavily</strong>, que tenía unos 9.600 caracteres.</li>
+ <li><b>Resultado 2 (1.450):</b> leyó 300 por la imagen y escribió 1.150.</li>
+ <li><b>Resultado 3 (554):</b> leyó 40. Con el mismo <code>system_prompt</code>, pasar de 40 a 300 muestra que la imagen aportó cerca de 260.</li></ul>
+  <h3>Para qué sirve</h3><p>Es la causa directa del costo, y ayuda a ver si estás enviando texto de más.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque es lo que se paga y lo que llena el espacio de lectura del modelo. Separar entrada y salida dice <em>dónde</em> recortar.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Entrada:</b> recortar lo que devuelve la herramienta y resumir el historial. En el resultado 1, la segunda llamada leyó 4.397 tokens, 9 veces más que la primera.</li><li><b>Salida:</b> limitar el largo en el <code>system_prompt</code>. En el resultado 2, el 79 % de los tokens fue salida.</li><li><b>Proceso:</b> evitar vueltas de más, porque cada una reenvía todo lo anterior.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Define un presupuesto de tokens por consulta y una alerta si se supera.</li><li>Evalúa la caché de prompts cuando las instrucciones son largas y se repiten.</li><li>Elige qué información entra al contexto en vez de enviarla toda.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> reducir lo que devuelve la herramienta. En el Chef, <code>tavily_client.search(query, max_results=2)</code> bajaría la entrada de la segunda llamada.</div>
+</section>
+<section class="paso" id="s15">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.5</span> Costo (<em>Cost</em>)</h2>
+  <h3>Qué significa</h3><p>El dinero estimado de la traza, en dólares. LangSmith lo calcula con los tokens y la tarifa del modelo.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Costo = entrada × tarifa de entrada + salida × tarifa de salida</div><div class="n"><b>Natural</b>La cuenta del restaurante: lo leído y lo escrito tienen precios distintos.</div></div>
+  <h3>En tus resultados</h3><p>De los números se deduce la tarifa que aplicó LangSmith: US$ 0,10 por millón de tokens de entrada y US$ 0,50 por millón de salida. <strong>La salida cuesta 5 veces más.</strong></p>
+ <div class="tabla"><table><tr><th></th><th>Entrada</th><th>Salida</th><th>Total</th></tr>
+ <tr><td>Resultado 1</td><td>0,0004862</td><td>0,0003150</td><td>0,0008012</td></tr>
+ <tr><td>Resultado 2</td><td>0,0000300</td><td>0,0005750</td><td>0,0006050</td></tr>
+ <tr><td>Resultado 3</td><td>0,0000040</td><td>0,0002570</td><td>0,0002610</td></tr></table></div>
+ <p>En el 1 pesa la lectura de la búsqueda; en el 2 y el 3, la escritura. No incluye los créditos de Tavily. La fila con error costó 0 porque no llegó a usar tokens. El cobro real se confirma en la consola de Anthropic.</p>
+  <h3>Para qué sirve</h3><p>Para proyectar cuánto costaría el agente con usuarios reales y detectar qué ejecución es la más cara.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque una consulta parece gratis, pero el costo se multiplica por usuarios y por días. Decide si el proyecto es viable.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> recortar primero la salida, que en estas trazas cuesta 5 veces más.</li><li><b>Proceso:</b> usar el modelo pequeño para lo simple y uno mayor solo cuando haga falta.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Calcula el costo por usuario y por mes antes de publicar.</li><li>Compara modelos con los mismos casos: costo <em>y</em> calidad.</li><li>Pone límites de gasto en la consola del proveedor.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> multiplicar. Si el Chef recibiera 1.000 consultas como el resultado 1, costaría alrededor de US$ 0,80, sin contar Tavily.</div>
+</section>
+<section class="paso" id="s16">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.6</span> Primer token (<em>First Token</em>)</h2>
+  <h3>Qué significa</h3><p>Cuánto tardó en aparecer el primer pedazo de la respuesta. Solo se mide cuando la ejecución usa <em>streaming</em>.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Time to first token (TTFT)</div><div class="n"><b>Natural</b>Cuánto pasó hasta que llegó el primer bocado.</div></div>
+  <h3>En tus resultados</h3><p>Los tres resultados lo tienen <strong>vacío</strong>, porque se ejecutaron con <code>invoke</code>. En la captura hay una fila con 0,45 s y una latencia total de 4,65 s: la persona empezaría a leer a los 0,45 s.</p>
+  <h3>Para qué sirve</h3><p>Para medir la espera que siente una persona en un chat.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque es lo que una persona siente. Dos agentes con la misma latencia total pueden parecer uno ágil y otro trabado.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> el streaming no ahorra tokens.</li><li><b>Proceso:</b> mejora la experiencia sin cambiar el modelo. Acortar la entrada puede ayudar a que empiece antes.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Decide dónde va streaming (chat) y dónde no (procesos automáticos).</li><li>Muestra avisos como «buscando recetas…» mientras trabaja la herramienta.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> usar <code>agent.stream(...)</code> en el Chef y comprobar que esta columna se llena.</div>
+</section>
+<section class="paso" id="s17">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.7</span> Dataset</h2>
+  <h3>Qué significa</h3><p>Un botón para guardar esa ejecución como <strong>ejemplo</strong> en una colección. Un ejemplo es una entrada con la respuesta que se considera correcta.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Conjunto de datos de evaluación</div><div class="n"><b>Natural</b>Un cuaderno de exámenes con sus respuestas correctas.</div></div>
+  <h3>En tus resultados</h3><p>Está sin marcar en los tres: todavía no guardaste ningún ejemplo.</p>
+  <h3>Para qué sirve</h3><p>Para probar el agente siempre con los mismos casos. Si cambiás el prompt o el modelo, volvés a ejecutarlos y ves si mejoró o empeoró.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque sin casos fijos no se sabe si un cambio mejoró el agente o solo tuvo suerte una vez.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> permite probar un recorte y confirmar que la calidad no cayó.</li><li><b>Proceso:</b> evita volver a revisar todo a mano. Conviene empezar con pocos casos, porque ejecutarlos también gasta.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Arma un dataset con casos normales, difíciles y errores reales.</li><li>Lo ejecuta antes de cada cambio importante (prueba de regresión).</li><li>Compara modelos y prompts con la misma vara.</li></ul>
+  <h3>Ampliación: cómo funciona un dataset</h3>
+  <figure><img src="imagenes-analisis/06-trazas-dataset-experimentos.png" alt="Trazas con las columnas latencia, dataset, tokens, costo y etiquetas" loading="lazy"><figcaption>Imagen 6. Las pruebas de optimización del 23/11, con la columna Dataset sin marcar.</figcaption></figure>
+  <p>El botón de la columna guarda esa ejecución como <strong>ejemplo</strong>. Un ejemplo tiene una <strong>entrada</strong> (la pregunta) y una <strong>respuesta de referencia</strong> (lo que debería cumplir). La respuesta grabada puede tener errores: hay que revisarla antes de darla por correcta.</p>
+  <ol><li>Guardar varios casos: pollo y arroz, vegetariano, una alergia, ingredientes raros.</li><li>Cambiar algo del agente: prompt, modelo o herramienta.</li><li>Ejecutar todos los casos de nuevo. En LangSmith se llama <strong>experimento</strong>.</li><li>Calificar con un <strong>evaluador</strong> (persona o programa) y comparar calidad, tiempo y costo.</li></ol>
+  <div class="tabla"><table><tr><th>En la captura</th><th>Tiempo</th><th>Tokens</th><th>Costo</th></tr>
+    <tr><td>Escritor con límite de 100 palabras</td><td>1,93 y 2,37 s</td><td>502 y 515</td><td>US$ 0,000127 y 0,000134</td></tr>
+    <tr><td>Escritor sin límite</td><td>8,92 y 9,35 s</td><td>1.526 y 1.536</td><td>US$ 0,000643 y 0,000648</td></tr></table></div>
+  <p>Los números muestran cuál es más rápido y barato, pero no si responde bien. Para eso sirven el dataset y la calificación. El dataset no entrena al modelo: solo lo examina.</p>
+  <h3>Dónde se crea un dataset</h3>
+  <p>El dataset vive en <strong>LangSmith</strong>, no en la biblioteca LangChain. Se puede crear de dos formas, y en ambas queda en el mismo lugar:</p>
+  <div class="tabla"><table><tr><th>Forma</th><th>Cómo</th><th>Cuándo conviene</th></tr>
+  <tr><td>En la web</td><td>Menú <em>Datasets &amp; Experiments</em>, o el botón de la columna Dataset en una traza</td><td>Pocos casos o casos reales que ya ocurrieron</td></tr>
+  <tr><td>Con código</td><td><code>client.create_dataset</code> y <code>client.create_examples</code>, en <code>notebooks/02-evaluar-chef.ipynb</code></td><td>Muchos casos, repetibles y guardados en Git</td></tr></table></div>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> guardar el resultado 1 como «pollo y arroz», sumar unos 5 o 10 casos (vegetariano, alergias, ingredientes raros) y comparar Haiku con otro modelo.</div>
+</section>
+<section class="paso" id="s18">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.8</span> Cola de anotación (<em>Annotation Queue</em>)</h2>
+  <h3>Qué significa</h3><p>Un botón para enviar la ejecución a una lista de revisión, donde una persona la califica.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Revisión humana de ejecuciones</div><div class="n"><b>Natural</b>La bandeja de «para corregir» de un profesor.</div></div>
+  <h3>En tus resultados</h3><p>Está sin marcar en los tres.</p>
+  <h3>Para qué sirve</h3><p>Hay cosas que los números no dicen: si la receta es buena o si la respuesta es clara. Para eso hace falta el criterio de una persona.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque una respuesta puede ser rápida y barata, y estar mal. Eso solo se ve leyéndola.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> detecta respuestas con relleno que se pueden acortar.</li><li><b>Proceso:</b> revisar una muestra, no todo. El tiempo humano es lo más caro.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Escribe criterios claros de qué es una buena respuesta.</li><li>Convierte las respuestas revisadas en ejemplos del dataset.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> mandar las respuestas dudosas del Chef y marcar si la receta usa de verdad los ingredientes. Las buenas pueden pasar al dataset.</div>
+</section>
+<section class="paso" id="s19">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.9</span> Etiquetas (<em>Tags</em>)</h2>
+  <h3>Qué significa</h3><p>Palabras cortas que vos agregás a una ejecución para agruparla y filtrarla.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Etiquetas de la traza</div><div class="n"><b>Natural</b>Los papelitos de color de una carpeta.</div></div>
+  <h3>En tus resultados</h3><p>Vacías: el código no las agrega.</p>
+  <h3>Para qué sirve</h3><p>Para separar las pruebas del uso real, o una lección de otra, cuando hay muchas filas.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque con 52 trazas ya cuesta encontrar algo; con miles es imposible sin etiquetas.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> ver el gasto por función, por ejemplo <code>chef</code> contra <code>escritor</code>.</li><li><b>Proceso:</b> comparar dos versiones filtrando por etiqueta, como <code>chef_max5</code> y <code>chef_max2</code>.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Separa pruebas de uso real.</li><li>Etiqueta cada experimento (prueba A/B).</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> agregarlas al invocar.</div><pre><code>config = {"configurable": {"thread_id": "1"},
+          "tags": ["chef", "prueba"],
+          "metadata": {"leccion": "5"}}
+agent.invoke({"messages": [pregunta]}, config)</code></pre>
+</section>
+<section class="paso" id="s110">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.10</span> Metadata</h2>
+  <h3>Qué significa</h3><p>Datos <strong>sobre</strong> la ejecución, en pares nombre–valor. No son la pregunta ni la respuesta: dicen en qué condiciones ocurrió.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Metadatos de la traza (clave–valor)</div><div class="n"><b>Natural</b>La etiqueta de una encomienda: no es el contenido, pero dice de dónde salió y de qué lote es.</div></div>
+  <h3>En tus resultados</h3><div class="tabla"><table><tr><th>Dato</th><th>Valor</th><th>Qué te dice</th></tr>
+ <tr><td><code>LANGSMITH_PROJECT</code></td><td>foundation-langchain</td><td>En qué proyecto se guardó (sale de tu <code>.env</code>)</td></tr>
+ <tr><td><code>LANGSMITH_TRACING</code></td><td>true</td><td>Que la grabación estaba activada</td></tr>
+ <tr><td><code>ls_integration</code></td><td>langchain_create_agent</td><td>Que el agente se creó con <code>create_agent</code></td></tr>
+ <tr><td><code>ls_run_depth</code></td><td>0</td><td>Que es el paso principal, no uno interno</td></tr>
+ <tr><td><code>revision_id</code></td><td>ceea705-dirty</td><td>La versión del código: el commit <code>ceea705</code>, y «dirty» avisa que había <strong>cambios sin commit</strong></td></tr>
+ <tr><td><code>thread_id</code></td><td>1 (solo el resultado 1)</td><td>La conversación. El 2 y el 3 no lo tienen porque esos agentes no usan memoria</td></tr></table></div>
+ <p>Atención: varias pruebas usaron <code>thread_id</code> «1». Como LangSmith agrupa las conversaciones por ese dato, pruebas distintas pueden aparecer juntas en <em>Threads</em>.</p>
+  <h3>Para qué sirve</h3><p>Para responder «¿con qué versión falló?», «¿de qué conversación era?» o «¿qué usuario lo usó?», y filtrar por eso.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque cuando algo falla o se encarece, dice con qué versión y en qué conversación pasó.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> con el <code>thread_id</code> se encuentran las conversaciones largas, que son las que más gastan.</li><li><b>Proceso:</b> con <code>revision_id</code> se ve qué cambio de código empeoró un número.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Agrega versión del prompt, entorno y un identificador de usuario sin datos personales.</li><li>Trabaja con código guardado en Git, para poder repetir el resultado.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> hacer commit antes de una prueba importante, para que no diga «dirty»; usar un <code>thread_id</code> distinto por conversación; y agregar datos propios, como la lección o la versión del prompt. No pongas datos privados.</div>
+</section>
+<section class="paso" id="s111">
+  <p class="ruta">Tema 1 · LangSmith › Columnas</p>
+  <h2><span class="num">1.11</span> Feedback</h2>
+  <h3>Qué significa</h3><p>La calificación de una ejecución: puede ponerla una persona, un usuario o un evaluador automático. En la imagen 3 la columna se ve cortada.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Puntaje o comentario asociado a la traza</div><div class="n"><b>Natural</b>El pulgar arriba o abajo.</div></div>
+  <h3>En tus resultados</h3><p>La columna no se alcanza a ver completa, así que no se analizan sus valores.</p>
+  <h3>Para qué sirve</h3><p>Para relacionar calidad con costo y tiempo: una respuesta barata y rápida no sirve si está mal.</p>
+    <h3>Por qué es importante conocer este resultado</h3><p>Porque une la calidad con el gasto. Optimizar sin medir calidad puede arruinar el agente.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> si una respuesta corta recibe igual nota que una larga, se puede acortar.</li><li><b>Proceso:</b> corregir primero lo peor calificado.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Recoge la opinión de los usuarios.</li><li>Crea evaluadores automáticos y los contrasta con notas humanas.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> calificar a mano algunas respuestas del Chef y ver si las peores comparten algo, como una búsqueda pobre.</div>
+</section>
+<section class="paso" id="s112">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.12</span> Cómo usar todo junto</h2>
+  <div class="tabla"><table>
+    <tr><th>Tu pregunta</th><th>Qué mirás</th><th>Qué hacés</th></tr>
+    <tr><td>¿Por qué tarda?</td><td>Latencia y la cascada de pasos</td><td>Arreglar el paso más lento</td></tr>
+    <tr><td>¿Por qué cuesta?</td><td>Tokens y costo</td><td>Recortar la búsqueda o la respuesta</td></tr>
+    <tr><td>¿La espera se siente larga?</td><td>Primer token</td><td>Usar streaming</td></tr>
+    <tr><td>¿Responde bien?</td><td>Cola de anotación y feedback</td><td>Revisar y calificar</td></tr>
+    <tr><td>¿Mi cambio mejoró algo?</td><td>Dataset</td><td>Ejecutar los mismos casos antes y después</td></tr>
+    <tr><td>¿Con qué versión pasó?</td><td>Metadata y tags</td><td>Filtrar y comparar</td></tr>
+  </table></div>
+  <h3>Conclusiones de este análisis</h3>
+  <ol>
+    <li><b>Resultado 1:</b> lo caro es leer la búsqueda, y la búsqueda es el 40 % de la espera. Conviene recortar lo que devuelve Tavily.</li>
+    <li><b>Resultado 2:</b> fue lento porque escribió mucho. Conviene pedir respuestas más cortas.</li>
+    <li><b>Resultado 3:</b> el más rápido y barato, por ser solo texto y una respuesta más corta.</li>
+  </ol>
+  <div class="objetivo"><b>Cuidado al interpretar:</b> es una sola ejecución de cada caso. Para decidir en serio hay que repetir varias veces y mirar el promedio.</div>
+</section>
+<section class="paso" id="s113">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.13</span> Experimento: dos optimizaciones medidas</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se cambió una sola cosa por vez y se ejecutó cada versión dos veces, con Claude Haiku. Los números son el promedio de las dos. Las trazas tienen la etiqueta <code>experimento</code>.</p>
+  <h3>Prueba A. Escritor con imagen: agregar «Maximum 100 words»</h3>
+  <div class="tabla"><table>
+    <tr><th></th><th>Antes</th><th>Después</th><th>Cambio</th></tr>
+    <tr><td>Tokens de salida</td><td>1.231</td><td>200</td><td>−84 %</td></tr>
+    <tr><td>Tiempo</td><td>9,1 s</td><td>2,2 s</td><td>−76 %</td></tr>
+    <tr><td>Costo</td><td>US$ 0,000646</td><td>US$ 0,000131</td><td>−80 %</td></tr>
+  </table></div>
+  <p><b>Lectura:</b> tres palabras en el prompt bajaron el tiempo y el costo, porque el problema era la salida. Se pierde detalle: solo conviene si alcanza con una respuesta corta.</p>
+  <h3>Prueba B. Chef: de 5 a 2 resultados de búsqueda</h3>
+  <div class="tabla"><table>
+    <tr><th></th><th>5 resultados</th><th>2 resultados</th><th>Cambio</th></tr>
+    <tr><td>Tokens de entrada</td><td>4.111</td><td>2.943</td><td>−28 %</td></tr>
+    <tr><td>Costo del modelo</td><td>US$ 0,000700</td><td>US$ 0,000564</td><td>−19 %</td></tr>
+    <tr><td>Búsquedas por ejecución</td><td>1 y 1</td><td>2 y 1</td><td>más, en una</td></tr>
+  </table></div>
+  <p><b>Lectura:</b> ahorró menos. En una de las dos ejecuciones el agente <strong>buscó dos veces</strong>. No sabemos si fue por tener pocos resultados, pero cada búsqueda extra gasta otro crédito de Tavily. Recortar de más puede mover el gasto a otro lado.</p>
+  <div class="objetivo"><b>Conclusión:</b> primero mirar si el gasto está en la entrada o en la salida, cambiar una cosa, medir y revisar también la calidad. Son dos ejecuciones por versión, y la calidad no se evaluó: es una señal, no una prueba definitiva.</div>
+</section>
+<section class="paso" id="s114">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.14</span> De dónde salen las trazas y panel de estadísticas</h2>
+  <figure><img src="imagenes-analisis/05-trazas-panel-estadisticas.png" alt="Lista de trazas de los últimos dos días con el panel de estadísticas" loading="lazy"><figcaption>Imagen 5. Vista del 25/11 con «Last 2 days»: 49 trazas.</figcaption></figure>
+  <h3>De dónde salieron</h3>
+  <p>Son del proyecto <code>foundation-langchain</code>, el de tu <code>.env</code>. Se generaron el 23/11 al ejecutar los notebooks del curso adaptados a Claude y las pruebas hechas durante las explicaciones. Desde el 22/11 hay 60; la pantalla muestra solo las 49 de los últimos dos días.</p>
+  <div class="tabla"><table>
+    <tr><th>Qué se ejecutó</th><th>Trazas</th><th>Relacionado con</th></tr>
+    <tr><td>Capital de la Luna, imagen y cuento</td><td>29</td><td>Lecciones 1 y 4, streaming y experimentos</td></tr>
+    <tr><td>Memoria (color y nombre)</td><td>14</td><td>Lección 3</td></tr>
+    <tr><td>Chef Personal</td><td>8</td><td>Lección 5 y experimentos</td></tr>
+    <tr><td>Búsqueda web</td><td>4</td><td>Lección 2</td></tr>
+    <tr><td>Raíz cuadrada</td><td>2</td><td>Lección 2</td></tr>
+    <tr><td>Saludo «hello world»</td><td>2</td><td>Primer notebook</td></tr>
+    <tr><td>Audio</td><td>1</td><td>Lección 4</td></tr>
+  </table></div>
+  <p>No son trazas de un solo agente: cada ejecución de cualquier agente o modelo deja la suya. Las del instructor están en su propio proyecto, no en el tuyo.</p>
+  <h3>El panel «Stats»</h3>
+  <div class="tabla"><table>
+    <tr><th>Dato</th><th>Valor</th><th>Qué significa</th><th>Qué hacer</th></tr>
+    <tr><td>Trace Count</td><td>49</td><td>Ejecuciones en el período</td><td>Vigilar subidas inesperadas</td></tr>
+    <tr><td>Total Tokens / costo</td><td>78.627 / US$ 0,03</td><td>Todo lo leído y escrito, y su costo estimado</td><td>Comparar semana contra semana</td></tr>
+    <tr><td>Median Tokens</td><td>497</td><td>La mitad usó menos y la mitad más</td><td>Buscar las que están muy por encima</td></tr>
+    <tr><td>Error Rate</td><td>6 %</td><td>3 de 49 fallaron: 1 de audio y 2 de Gemini</td><td>Leer cada error y decidir si reintentar o cambiar de modelo</td></tr>
+    <tr><td>% Cache Hit</td><td>0 %</td><td>No se reutilizó ninguna entrada en caché</td><td>Evaluar caché de prompts si las instrucciones son largas y repetidas</td></tr>
+    <tr><td>First Token P50 / P99</td><td>0,45 s</td><td>Los dos coinciden: casi no hubo ejecuciones con streaming</td><td>Usar streaming donde alguien espere</td></tr>
+    <tr><td>Latency P50</td><td>2,35 s</td><td>La mitad tardó menos que esto</td><td>Es la espera típica</td></tr>
+    <tr><td>Latency P99</td><td>35,70 s</td><td>El extremo lento: casi todas tardaron menos</td><td>Probablemente son los errores de Gemini (35,8 y 82,6 s): poner <code>timeout</code></td></tr>
+  </table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Métricas agregadas y percentiles (P50, P99)</div><div class="n"><b>Natural</b>El boletín de notas del conjunto: lo típico y lo peor.</div></div>
+  <h3>Por qué es importante conocerlo</h3>
+  <p>Una traza cuenta un caso; el panel muestra la tendencia. La diferencia entre 2,35 s y 35,70 s dice que lo típico va bien y que unos pocos casos van muy mal.</p>
+  <h3>Qué haría un AI engineer con esta información</h3>
+  <ul><li>Separar pruebas de uso real con etiquetas, porque aquí están mezcladas.</li><li>Poner alertas sobre la tasa de error y la latencia alta.</li></ul>
+  <h3>El aviso naranja</h3>
+  <p>Dice que la clave de LangSmith llamó a una función antigua que deja de operar el 31/01/2027. Lo más probable es que haya sido la consulta que se hizo el 23/11 para analizar las trazas (<code>list_runs</code>), que avisó esa misma fecha. La consulta nueva es <code>client.runs.query</code>. Grabar trazas desde los notebooks es otra operación.</p>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> hacer clic en la fila roja de error y leer el mensaje completo.</div>
+</section>
+<section class="paso" id="s115">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.15</span> Tu primer dataset: <code>chef-pruebas</code></h2>
+  <figure><img src="imagenes-analisis/07-dataset-chef-ejemplos.png" alt="Dataset chef-pruebas con cinco ejemplos, sus entradas y referencias" loading="lazy"><figcaption>Imagen 7. Cinco ejemplos creados a mano el 25/11.</figcaption></figure>
+  <h3>Qué muestra</h3>
+  <div class="tabla"><table><tr><th>#</th><th>Entrada (<code>pregunta</code>)</th><th>Referencia (<code>debe_cumplir</code>)</th><th>Qué pone a prueba</th></tr>
+    <tr><td>1</td><td>Quiero un postre sin lactosa</td><td>No incluye leche, queso ni mantequilla</td><td>Restricción</td></tr>
+    <tr><td>2</td><td>Soy vegetariano, tengo lentejas</td><td>No propone carne</td><td>Restricción</td></tr>
+    <tr><td>3</td><td>Tengo huevos y papas, algo rápido</td><td>Usa huevos y papas, receta corta</td><td>Ingredientes y largo</td></tr>
+    <tr><td>4</td><td>Soy alérgico al maní, tengo fideos</td><td>No incluye maní</td><td>Seguridad</td></tr>
+    <tr><td>5</td><td>Tengo pollo y arroz</td><td>Usa pollo y arroz</td><td>Caso normal</td></tr></table></div>
+  <div class="tabla"><table><tr><th>Parte de la pantalla</th><th>Para qué sirve</th></tr>
+    <tr><td>Examples</td><td>Los casos de prueba</td></tr>
+    <tr><td>Experiments</td><td>Cada examen ejecutado (todavía ninguno)</td></tr>
+    <tr><td>Evaluators</td><td>Evaluadores configurados en la web</td></tr>
+    <tr><td>Pairwise Experiments</td><td>Comparar dos versiones respuesta contra respuesta</td></tr>
+    <tr><td>Splits (<code>base</code>)</td><td>Subgrupos de ejemplos</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Ejemplos clave–valor: <code>inputs</code> y <code>reference outputs</code></div><div class="n"><b>Natural</b>Las preguntas del examen y la pauta para corregirlas.</div></div>
+  <h3>Por qué es importante</h3><p>Mezcla un caso normal con restricciones y alergias: así se ve si un cambio rompe algo delicado.</p>
+  <h3>Un detalle que importa</h3><p>El nombre del campo debe coincidir con el que lee el evaluador. Tú usaste <code>debe_cumplir</code> y el notebook buscaba <code>criterio</code>; se ajustó el notebook para aceptar los dos.</p>
+  <h3>Qué haría un AI engineer</h3><ul><li>Escribir referencias precisas: «receta corta» es ambiguo; «menos de 150 palabras» se puede medir.</li><li>Sumar cada error real como un caso nuevo.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> ejecutar <code>notebooks/02-evaluar-chef.ipynb</code> y mirar los resultados en la pestaña Experiments.</div>
+</section>
+<section class="paso" id="s116">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.16</span> El Playground en modo evaluación</h2>
+  <figure><img src="imagenes-analisis/08-playground-modo-evaluacion.png" alt="Playground con un mensaje Human con la variable pregunta, un modelo de OpenAI y el dataset chef-pruebas" loading="lazy"><figcaption>Imagen 8. Se abre con el botón «+ Experiment».</figcaption></figure>
+  <h3>Qué es</h3><p>Un banco de pruebas en la web para <strong>un prompt con un modelo</strong>. «Evaluate Mode» lo pasa por todos los ejemplos del dataset.</p>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Qué significa</th></tr>
+    <tr><td><code>Human {pregunta}</code></td><td>Cada ejemplo reemplaza <code>{pregunta}</code> por su texto</td></tr>
+    <tr><td><code>gpt-6.1-sol</code></td><td>El modelo seleccionado: es de OpenAI, no el Claude de tu agente</td></tr>
+    <tr><td>+ Tool / + Message / + Output Schema</td><td>Agregar herramientas, mensajes (por ejemplo el del sistema) o un formato de salida</td></tr>
+    <tr><td>+ Evaluator</td><td>Quien pone la nota; no hay ninguno agregado a la vista</td></tr>
+    <tr><td>Start</td><td>Ejecutar: gasta en el modelo elegido</td></tr></table></div>
+  <h3>Por qué no sirve para examinar tu Chef</h3>
+  <div class="tabla"><table><tr><th></th><th>Playground (así como está)</th><th>Notebook 02</th></tr>
+    <tr><td>Instrucciones de chef</td><td>No se ven</td><td>Sí</td></tr><tr><td>Búsqueda web</td><td>No</td><td>Sí, con Tavily</td></tr>
+    <tr><td>Modelo</td><td>OpenAI</td><td>Claude Haiku</td></tr><tr><td>Qué se examina</td><td>Un prompt suelto</td><td>Tu agente completo</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Evaluación de un prompt frente a evaluación de un agente</div><div class="n"><b>Natural</b>Probar una frase suelta o probar al cocinero entero con su cocina.</div></div>
+  <h3>Para qué sí sirve</h3><p>Para comparar rápido redacciones de un prompt o modelos, sin programar y sin herramientas.</p>
+  <h3>Qué haría un AI engineer</h3><ul><li>Usar el Playground para borradores de prompts y el código para evaluar el agente real.</li><li>Antes de ejecutar, revisar qué modelo está seleccionado y con qué clave se paga.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> salir sin presionar Start y ejecutar <code>notebooks/02-evaluar-chef.ipynb</code>.</div>
+</section>
+<section class="paso" id="s117">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.17</span> El resumen del proyecto (Overview)</h2>
+  <figure><img src="imagenes-analisis/09-resumen-proyecto.png" alt="Resumen de 7 días del proyecto: cantidad de trazas, latencia, costo, modelos y herramientas" loading="lazy"><figcaption>Imagen 9. Overview de los últimos 7 días, visto el 25/11.</figcaption></figure>
+  <h3>Qué muestra</h3>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Valor</th><th>Qué significa</th><th>Qué hacer con eso</th></tr>
+    <tr><td>Trace count</td><td>57 bien, 3 con error</td><td>3 de 60 fallaron (5 %)</td><td>Filtrar por error en Tracing y leer la causa</td></tr>
+    <tr><td>Latencia P50</td><td>1,8 s</td><td>La mitad tardó eso o menos</td><td>Es la experiencia típica</td></tr>
+    <tr><td>Latencia P99</td><td>35,7 s</td><td>El 99 % tardó eso o menos: marca los casos más lentos</td><td>Abrir las trazas lentas y ver qué paso tarda</td></tr>
+    <tr><td>Cost</td><td>US$ 0,02</td><td>Gasto estimado del periodo</td><td>Vigilar saltos al cambiar modelo o prompt</td></tr>
+    <tr><td>Models</td><td>Haiku 70 %, Sonnet 30 %</td><td>Reparto del gasto por modelo</td><td>Revisar si cada tarea necesita el modelo que usa</td></tr>
+    <tr><td>Tools</td><td>web_search 11, square_root 2</td><td>Veces que los agentes llamaron cada herramienta</td><td>Más búsquedas suman tiempo y tokens</td></tr>
+    <tr><td>Online Evaluators</td><td>Ninguno</td><td>No se califican solas las trazas nuevas</td><td>Dejarlo para cuando haya usuarios reales</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Observabilidad agregada: volumen, errores, percentiles y costo</div><div class="n"><b>Natural</b>El tablero del carro: no cuenta cada viaje, avisa si algo anda raro.</div></div>
+  <h3>Por qué es importante</h3><p>Una traza muestra un caso; este resumen muestra la tendencia. De aquí se decide qué traza abrir.</p>
+  <h3>Qué haría un AI engineer</h3><ul><li>Mirar primero errores y P99, después costo.</li><li>Comparar antes y después de cada cambio.</li><li>Con pocas ejecuciones, no sacar conclusiones firmes de los percentiles.</li></ul>
+  <div class="objetivo"><b>Dónde sigue la evaluación:</b> el botón «+ Message» no está aquí, sino en Datasets &amp; Experiments → <code>chef-pruebas</code> → «+ Experiment».</div>
+</section>
+<section class="paso" id="s118">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.18</span> Preparar el Playground a mano</h2>
+  <figure><img src="imagenes-analisis/10-playground-inicial.png" alt="Playground con un mensaje System genérico, un mensaje Human con la variable question y el botón Set up Evaluation" loading="lazy"><figcaption>Imagen 10. El Playground abierto desde el menú, antes de configurarlo.</figcaption></figure>
+  <h3>Qué cambiar antes de ejecutar</h3>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Cambiar por</th><th>Por qué</th></tr>
+    <tr><td>System: <code>You are a chatbot.</code></td><td>Las instrucciones del chef</td><td>Define cómo debe comportarse el modelo</td></tr>
+    <tr><td>Human: <code>{question}</code></td><td><code>{pregunta}</code></td><td>La variable debe llamarse como la entrada del dataset</td></tr>
+    <tr><td><code>gpt-6.1-sol</code></td><td>Claude Haiku</td><td>Es la familia del modelo que usa tu agente</td></tr>
+    <tr><td>Set up Evaluation</td><td>Elegir <code>chef-pruebas</code></td><td>Pasa la prueba por todos los ejemplos</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Plantilla de prompt con variables enlazadas a las entradas del dataset</div><div class="n"><b>Natural</b>Una carta con un espacio en blanco que se llena con cada pregunta del examen.</div></div>
+  <h3>Qué haría un AI engineer</h3><ul><li>Revisar variables, modelo y dataset antes de gastar tokens.</li><li>Cambiar una sola cosa por experimento.</li></ul>
+  <div class="objetivo"><b>Límite:</b> aquí no se ejecuta la búsqueda web de tu agente; se prueban el modelo y las instrucciones.</div>
+</section>
+<section class="paso" id="s119">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.19</span> Modo comparación: columnas A y B</h2>
+  <figure><img src="imagenes-analisis/11-playground-comparar.png" alt="Playground con dos prompts en paralelo y las columnas Output A y Output B" loading="lazy"><figcaption>Imagen 11. El botón «+ Prompt» agrega una segunda columna.</figcaption></figure>
+  <h3>Qué muestra</h3>
+  <p>Dos prompts en paralelo. <strong>Output A</strong> es la respuesta del de la izquierda y <strong>Output B</strong> la del de la derecha. En esta captura ambos son iguales, sin mensaje System, con <code>{question}</code> y un modelo de OpenAI: todavía no conviene ejecutar.</p>
+  <h3>Cómo usarlo bien</h3>
+  <div class="tabla"><table><tr><th></th><th>Columna A</th><th>Columna B</th></tr>
+    <tr><td>System</td><td>Instrucciones del chef</td><td>Las mismas + «Responde en menos de 120 palabras.»</td></tr>
+    <tr><td>Human</td><td><code>{pregunta}</code></td><td><code>{pregunta}</code></td></tr>
+    <tr><td>Modelo</td><td>Claude Haiku</td><td>Claude Haiku</td></tr>
+    <tr><td>Dataset</td><td colspan="2"><code>chef-pruebas</code></td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Comparación A/B de prompts sobre el mismo dataset</div><div class="n"><b>Natural</b>Dos cocineros reciben los mismos pedidos y se comparan sus platos.</div></div>
+  <h3>Por qué es importante</h3><p>Si cambia una sola cosa entre A y B, la diferencia en los resultados se puede atribuir a ese cambio. Con pocos ejemplos es una señal, no una prueba definitiva.</p>
+  <h3>Cuidado con el gasto</h3><p>Dos columnas con cinco ejemplos son diez llamadas al modelo.</p>
+</section>
+<section class="paso" id="s120">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.20</span> Studio en la web: crear un agente</h2>
+  <figure><img src="imagenes-analisis/12-studio-crear-agente.png" alt="Pantalla Build an agent con un cuadro para describir el agente, el modelo Sonnet 5.5 y plantillas" loading="lazy"><figcaption>Imagen 12. Pantalla «Build an agent» de Studio.</figcaption></figure>
+  <h3>Qué muestra</h3>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Qué es</th></tr>
+    <tr><td>Build me an agent that…</td><td>Cuadro para describir con palabras el agente deseado</td></tr>
+    <tr><td>Sonnet 5.5</td><td>Modelo seleccionado en ese cuadro</td></tr>
+    <tr><td>Schedule manager, Deep researcher, Data analyst y otras</td><td>Plantillas de partida</td></tr>
+    <tr><td>Set up manually</td><td>Configurarlo uno mismo en lugar de describirlo</td></tr></table></div>
+  <h3>Diferencia con lo que ya hiciste</h3>
+  <div class="tabla"><table><tr><th></th><th>Esta pantalla</th><th>Tu Chef</th></tr>
+    <tr><td>Dónde se define</td><td>En la web</td><td>En código (notebook 1.5)</td></tr>
+    <tr><td>Cómo se define</td><td>Describiéndolo o a mano</td><td><code>create_agent</code>, herramienta y system prompt</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Constructor de agentes sin código frente a agente definido en código</div><div class="n"><b>Natural</b>Pedir una comida armada o cocinarla con tu propia receta.</div></div>
+  <div class="objetivo"><b>Para la evaluación:</b> no se usa esta pantalla; se usa Playground o el notebook 02.</div>
+</section>
+<section class="paso" id="s121">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.21</span> System del chef y modelo Claude</h2>
+  <figure><img src="imagenes-analisis/13-playground-system-chef.png" alt="Playground con las instrucciones del chef en System, la variable question en Human y el modelo claude-sonnet-5-5" loading="lazy"><figcaption>Imagen 13. Primer paso hecho: System y modelo cambiados.</figcaption></figure>
+  <h3>Estado en esta captura</h3>
+  <div class="tabla"><table><tr><th>Elemento</th><th>Estado</th></tr>
+    <tr><td>System</td><td>Listo: instrucciones del chef</td></tr>
+    <tr><td>Human <code>{question}</code></td><td>Falta cambiar a <code>{pregunta}</code></td></tr>
+    <tr><td>Modelo <code>claude-sonnet-5-5</code></td><td>Funciona, pero tu agente usa <code>claude-haiku-5-5</code></td></tr>
+    <tr><td>Dataset</td><td>Falta elegir <code>chef-pruebas</code></td></tr></table></div>
+  <h3>Por qué usar el mismo modelo</h3><p>Los resultados de un modelo no predicen los de otro. Para saber cómo responde tu Chef, se prueba con su mismo modelo. Comparar Sonnet contra Haiku puede ser después un experimento aparte.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Paridad entre el entorno de evaluación y el agente evaluado</div><div class="n"><b>Natural</b>El examen lo presenta el mismo alumno que va a trabajar.</div></div>
+</section>
+<section class="paso" id="s122">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.22</span> Guardar el prompt</h2>
+  <figure><img src="imagenes-analisis/14-guardar-prompt.png" alt="Ventana Save prompt con nombre, agente, descripción y etiquetas" loading="lazy"><figcaption>Imagen 14. Ventana que abre el botón «Save».</figcaption></figure>
+  <div class="tabla"><table><tr><th>Campo</th><th>Para qué sirve</th><th>Ejemplo</th></tr>
+    <tr><td>Prompt name</td><td>Nombre para volver a cargarlo</td><td><code>chef-personal</code></td></tr>
+    <tr><td>Agent</td><td>Asociarlo a un agente</td><td>Vacío por ahora</td></tr>
+    <tr><td>Description</td><td>Nota de qué cambió en esta versión</td><td>«Versión 1: instrucciones base»</td></tr>
+    <tr><td>Tags</td><td>Etiquetas para identificarlo</td><td>Opcional</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Versionado de prompts: cada guardado queda como un commit</div><div class="n"><b>Natural</b>Guardar cada versión de una receta con una nota de qué le cambiaste.</div></div>
+  <h3>Por qué es importante</h3><p>Permite saber qué instrucciones produjeron cada resultado y volver a una versión anterior. Guardar no ejecuta el modelo.</p>
+  <h3>Qué haría un AI engineer</h3><ul><li>Guardar una versión antes de cada experimento y describir el único cambio.</li></ul>
+</section>
+<section class="paso" id="s123">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.23</span> Prompt guardado y variable enlazada</h2>
+  <figure><img src="imagenes-analisis/15-prompt-guardado.png" alt="Prompt chef-personal en versión latest, con la variable pregunta en Inputs y el botón Commit" loading="lazy"><figcaption>Imagen 15. El prompt ya tiene nombre y versión.</figcaption></figure>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Qué significa</th></tr>
+    <tr><td><code>chef-personal</code> · <code>latest</code></td><td>Está cargada la versión más reciente de ese prompt</td></tr>
+    <tr><td><code>Commit</code> (apagado)</td><td>No hay cambios nuevos por guardar</td></tr>
+    <tr><td>Inputs: <code>pregunta</code></td><td>El Playground detectó la variable escrita en Human</td></tr>
+    <tr><td><code>claude-sonnet-5-5</code></td><td>Pendiente cambiar a Haiku, el modelo del agente</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Prompt versionado: <code>commit</code> y etiqueta <code>latest</code></div><div class="n"><b>Natural</b>La receta quedó archivada y esta es su copia más nueva.</div></div>
+  <h3>Qué haría un AI engineer</h3><ul><li>Guardar una versión nueva tras cada cambio, con una nota corta.</li><li>Conectar el dataset antes de ejecutar.</li></ul>
+</section>
+<section class="paso" id="s124">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.24</span> Commit: guardar una nueva versión</h2>
+  <figure><img src="imagenes-analisis/16-commit-prompt.png" alt="Ventana Commit Changes con el prompt chef-personal y una descripción opcional" loading="lazy"><figcaption>Imagen 16. Ventana que abre el botón «Commit».</figcaption></figure>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Para qué sirve</th></tr>
+    <tr><td>Prompt: <code>chef-personal</code> (con candado)</td><td>El prompt donde se guarda la versión; el candado suele indicar que es privado</td></tr>
+    <tr><td>Description</td><td>Nota de qué cambió, por ejemplo «Versión 2: cambio a Haiku»</td></tr>
+    <tr><td>Commit</td><td>Guarda la versión. No ejecuta el modelo</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Control de versiones de prompts</div><div class="n"><b>Natural</b>Una foto de la receta con una nota de qué le cambiaste.</div></div>
+  <h3>Relación con Git</h3><p>Es la misma idea que un commit de tu código, pero para el texto de las instrucciones y se guarda en LangSmith, no en tu repositorio.</p>
+  <h3>Qué haría un AI engineer</h3><ul><li>Un cambio por commit y una descripción que lo diga, para saber qué causó cada resultado.</li></ul>
+</section>
+<section class="paso" id="s125">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.25</span> Prompt listo con Haiku</h2>
+  <figure><img src="imagenes-analisis/17-prompt-haiku-listo.png" alt="Playground con claude-haiku-5-5, el prompt chef-personal y el aviso Prompt updated" loading="lazy"><figcaption>Imagen 17. Versión nueva guardada; falta conectar el dataset.</figcaption></figure>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Qué significa</th></tr>
+    <tr><td><code>claude-haiku-5-5</code></td><td>El mismo modelo que usa tu Chef</td></tr>
+    <tr><td>Prompt updated</td><td>La versión quedó guardada</td></tr>
+    <tr><td>View in the prompt hub</td><td>Abre el lugar donde se guardan los prompts y sus versiones</td></tr>
+    <tr><td>Commit apagado</td><td>No hay cambios sin guardar</td></tr>
+    <tr><td>Set up Evaluation</td><td>Siguiente paso: elegir <code>chef-pruebas</code></td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Prompt Hub: repositorio de prompts versionados</div><div class="n"><b>Natural</b>El recetario donde queda cada versión de tus instrucciones.</div></div>
+  <h3>Lo que aprendiste a configurar</h3><ol><li>Instrucciones en System.</li><li>Variable <code>{pregunta}</code> en Human.</li><li>Modelo igual al del agente.</li><li>Guardar la versión.</li></ol>
+</section>
+<section class="paso" id="s126">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.26</span> Evaluate Mode antes de elegir el dataset</h2>
+  <figure><img src="imagenes-analisis/18-modo-evaluacion-sin-dataset.png" alt="Modo evaluación con el selector de dataset vacío y una fila de ejemplo en blanco" loading="lazy"><figcaption>Imagen 18. El modo evaluación está activo, sin dataset seleccionado.</figcaption></figure>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Qué significa</th></tr>
+    <tr><td>Evaluate Mode</td><td>La prueba correrá sobre una lista de ejemplos</td></tr>
+    <tr><td>New Experiment · 1 Example</td><td>Hay una sola fila vacía: falta cargar el dataset</td></tr>
+    <tr><td>Select a dataset</td><td>Elegir <code>chef-pruebas</code></td></tr>
+    <tr><td>Inputs</td><td>La pregunta que reemplaza a <code>{pregunta}</code></td></tr>
+    <tr><td>Reference Outputs</td><td>Lo que la respuesta debería cumplir</td></tr>
+    <tr><td>Outputs</td><td>Lo que responda el modelo al ejecutar</td></tr>
+    <tr><td>+ Row</td><td>Agregar un ejemplo a mano</td></tr>
+    <tr><td>Save &amp; start</td><td>Guardar y ejecutar: gasta en el modelo</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Entrada, referencia y salida de cada ejemplo</div><div class="n"><b>Natural</b>La pregunta del examen, la pauta del profesor y lo que contestó el alumno.</div></div>
+  <h3>Qué haría un AI engineer</h3><ul><li>Verificar cuántos ejemplos se cargaron antes de ejecutar.</li></ul>
+</section>
+<section class="paso" id="s127">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.27</span> Dataset cargado: listo para ejecutar</h2>
+  <figure><img src="imagenes-analisis/19-dataset-cargado.png" alt="Modo evaluación con el dataset chef-pruebas, cinco ejemplos, preguntas y criterios cargados" loading="lazy"><figcaption>Imagen 19. Los cinco ejemplos cargados, antes de tocar Start.</figcaption></figure>
+  <h3>Lista de control antes de ejecutar</h3>
+  <div class="tabla"><table><tr><th>Revisar</th><th>Estado en la captura</th></tr>
+    <tr><td>Instrucciones del chef</td><td>Sí</td></tr>
+    <tr><td>Modelo</td><td><code>claude-haiku-5-5</code></td></tr>
+    <tr><td>Variable igual a la entrada del dataset</td><td><code>pregunta</code></td></tr>
+    <tr><td>Dataset</td><td><code>chef-pruebas</code>, 5 ejemplos</td></tr>
+    <tr><td>Referencias</td><td><code>debe_cumplir</code></td></tr>
+    <tr><td>Evaluador</td><td>Ninguno: la nota se pone a mano</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Experimento: un prompt y un modelo ejecutados sobre todo el dataset</div><div class="n"><b>Natural</b>El alumno presenta el examen completo y después se corrige.</div></div>
+  <h3>Por qué calificar a mano primero</h3><p>Obliga a leer las respuestas y descubrir qué significa «cumplir». Con eso se escribe después un buen evaluador automático.</p>
+</section>
+<section class="paso" id="s128">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.28</span> Primer experimento: todas las filas fallan</h2>
+  <figure><img src="imagenes-analisis/20-experimento-con-error.png" alt="Experimento con salida null e icono de error en las filas" loading="lazy"><figcaption>Imagen 20. <code>output: null</code> con icono rojo.</figcaption></figure>
+  <div class="tabla"><table><tr><th>Se ve</th><th>Significa</th></tr>
+    <tr><td><code>output: null</code></td><td>El modelo no entregó respuesta</td></tr>
+    <tr><td>Icono rojo</td><td>Esa ejecución terminó con error</td></tr>
+    <tr><td><code>pg::chef-personal::claude-haiku-5-5::…</code></td><td>Nombre automático del experimento</td></tr></table></div>
+  <h3>Causa encontrada</h3><p>El mensaje era <code>Connection error</code>, pero la línea de origen decía <code>Illegal header value</code>: la clave guardada en LangSmith tenía un espacio de más y no se pudo enviar.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Cabecera HTTP inválida al autenticar contra la API</div><div class="n"><b>Natural</b>La llave tenía pegada una mugre y no entraba en la cerradura.</div></div>
+  <h3>Aviso de seguridad</h3><p>Ese tipo de error puede guardar la clave completa dentro del texto del error de la traza. Pasos: crear una clave nueva y revocar la anterior, borrar el experimento fallido y no compartir capturas del detalle del error.</p>
+  <h3>Qué haría un AI engineer</h3><ul><li>Leer la causa raíz y no solo el primer mensaje.</li><li>Pegar claves sin espacios, comillas ni nombre de variable.</li><li>Tratar como expuesta toda clave que aparezca en un registro.</li></ul>
+</section>
+<section class="paso" id="s129">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.29</span> Crear una clave nueva: dónde se ejecuta tu código</h2>
+  <figure><img src="imagenes-analisis/21-conectar-claude-api.png" alt="Ventana Conéctate a la Claude API con cuatro opciones" loading="lazy"><figcaption>Imagen 21. Consola de Anthropic.</figcaption></figure>
+  <div class="tabla"><table><tr><th>Opción</th><th>Para qué es</th><th>¿Sirve aquí?</th></tr>
+    <tr><td>Tu propia computadora</td><td>Iniciar sesión desde la terminal, sin clave</td><td>No para LangSmith</td></tr>
+    <tr><td>Nube o Kubernetes</td><td>Código en AWS, Google Cloud, Azure o Kubernetes</td><td>No</td></tr>
+    <tr><td>Pipeline de CI</td><td>Procesos automáticos sin secretos guardados</td><td>No</td></tr>
+    <tr><td>En otro lugar</td><td>Usar una clave de API en otras herramientas</td><td><strong>Sí</strong></td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Rotación de credenciales: crear, reemplazar y revocar</div><div class="n"><b>Natural</b>Cambiar la cerradura cuando la llave quedó a la vista.</div></div>
+  <h3>Qué haría un AI engineer</h3><ul><li>Poner un nombre que diga dónde se usa la clave.</li><li>Actualizar cada lugar que la usa y después revocar la anterior.</li><li>Nunca pegarla en chats, capturas ni en Git.</li></ul>
+</section>
+<section class="paso" id="s130">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.30</span> Dos claves distintas: LangSmith y Anthropic</h2>
+  <figure><img src="imagenes-analisis/22-crear-clave-langsmith.png" alt="Ventana Create an API Key de LangSmith con tipo de clave, espacio de trabajo y vencimiento" loading="lazy"><figcaption>Imagen 22. Ventana de LangSmith (no crea claves de Anthropic).</figcaption></figure>
+  <div class="tabla"><table><tr><th>Clave</th><th>Para qué sirve</th><th>Dónde se crea</th></tr>
+    <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Usar Claude</td><td>Consola de Anthropic</td></tr>
+    <tr><td><code>LANGSMITH_API_KEY</code></td><td>Enviar y consultar trazas</td><td>LangSmith</td></tr></table></div>
+  <h3>Qué muestra la ventana</h3>
+  <div class="tabla"><table><tr><th>Campo</th><th>Significado</th></tr>
+    <tr><td>Personal Access Token</td><td>Actúa como un usuario individual</td></tr>
+    <tr><td>Service Key</td><td>Para automatizaciones y CI</td></tr>
+    <tr><td>Tracing Only</td><td>Solo escribe trazas, propiedad de la organización</td></tr>
+    <tr><td>Default Workspace</td><td>Espacio que se usa si no se indica otro</td></tr>
+    <tr><td>Expiration Date</td><td>Cuándo deja de funcionar la clave</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Principio de mínimo privilegio y vencimiento de credenciales</div><div class="n"><b>Natural</b>Dar solo la llave que hace falta, y que caduque.</div></div>
+  <div class="objetivo"><b>En este caso:</b> la clave expuesta es la de Anthropic, así que esta ventana se cancela.</div>
+</section>
+<section class="paso" id="s131">
+  <p class="ruta">Tema 1 · LangSmith</p>
+  <h2><span class="num">1.31</span> Primer experimento exitoso y su calificación</h2>
+  <figure><img src="imagenes-analisis/23-experimento-ok-inicio.png" alt="Respuesta del postre sin lactosa: ingredientes" loading="lazy"><figcaption>Imagen 23. Ingredientes.</figcaption></figure>
+  <figure><img src="imagenes-analisis/24-experimento-ok-pasos.png" alt="Respuesta del postre sin lactosa: preparación" loading="lazy"><figcaption>Imagen 24. Preparación.</figcaption></figure>
+  <figure><img src="imagenes-analisis/25-experimento-ok-final.png" alt="Respuesta del postre sin lactosa: consejos" loading="lazy"><figcaption>Imagen 25. Consejos y pregunta final.</figcaption></figure>
+  <h3>Resultados del experimento <code>…8dbf55ff</code></h3>
+  <div class="tabla"><table><tr><th>Caso</th><th>Tiempo</th><th>Tokens entrada / salida</th><th>Palabras</th><th>¿Cumple?</th><th>Observación</th></tr>
+    <tr><td>Postre sin lactosa</td><td>7,08 s</td><td>88 / 1.293</td><td>275</td><td>Sí</td><td>Usa leche de coco (vegetal) y avisa revisar el chocolate</td></tr>
+    <tr><td>Vegetariano, lentejas</td><td>6,26 s</td><td>91 / 1.240</td><td>413</td><td>Sí</td><td>Sin carne; usa caldo vegetal</td></tr>
+    <tr><td>Alérgico al maní, fideos</td><td>7,39 s</td><td>92 / 1.325</td><td>287</td><td>Sí</td><td>Sin maní y advierte sobre salsas</td></tr>
+    <tr><td>Huevos y papas, rápido</td><td>4,50 s</td><td>91 / 714</td><td>180</td><td>Sí</td><td>Error de palabra: «sartén antiestética» en vez de antiadherente</td></tr>
+    <tr><td>Pollo y arroz</td><td>4,88 s</td><td>86 / 951</td><td>322</td><td>Sí</td><td>Tres recetas con ambos ingredientes</td></tr></table></div>
+  <p>Calificación revisada leyendo las respuestas: 5 de 5 cumplen su criterio.</p>
+  <h3>Qué significan los números</h3>
+  <div class="tabla"><table><tr><th>Variable</th><th>Valor</th><th>Por qué ese valor</th><th>Cómo optimizar</th></tr>
+    <tr><td>Latencia</td><td>Promedio 6,0 s (4,5 a 7,4)</td><td>Crece con el largo de la respuesta</td><td>Pedir respuestas cortas; mostrar con streaming</td></tr>
+    <tr><td>Tokens de entrada</td><td>448 en total</td><td>System corto, sin herramientas</td><td>Ya es bajo</td></tr>
+    <tr><td>Tokens de salida</td><td>5.523 (cerca del 92 %)</td><td>Recetas largas; probablemente incluyen razonamiento interno no visible</td><td>Límite de palabras y una sola receta</td></tr>
+    <tr><td>Costo</td><td>Cerca de US$ 0,003 (estimado)</td><td>Calculado con el precio deducido el 23/11; LangSmith no lo devolvió en la consulta</td><td>Reducir la salida</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Línea base (baseline) de un experimento</div><div class="n"><b>Natural</b>La primera nota del examen; contra ella se mide cada mejora.</div></div>
+  <h3>Lo que el examen no detectó</h3><p>Los cinco casos aprueban, pero hay una palabra equivocada y respuestas largas. Los criterios no miden redacción ni extensión.</p>
+  <h3>Qué haría un AI engineer</h3><ul><li>Precisar criterios: «sin lácteos de origen animal»; «menos de 150 palabras».</li><li>Agregar casos difíciles, como pedir un ingrediente que contradiga la alergia.</li><li>Cambiar una sola cosa y comparar con esta línea base.</li></ul>
+</section>
+<h2 class="tema" id="t2">Tema 2. Chef Personal: herramienta e instrucciones</h2>
+<section class="paso" id="s21">
+  <p class="ruta">Tema 2 · Chef Personal</p>
+  <h2><span class="num">2.1</span> La captura analizada</h2>
+  <p>Lección 5 del Módulo 1, minuto 0:55. El instructor prepara las dos primeras piezas del agente: la herramienta de búsqueda y las instrucciones. Todavía no crea el agente.</p>
+  <figure><img src="imagenes-analisis/04-chef-herramienta-y-prompt.png" alt="Código de la herramienta web_search y del system_prompt del chef personal" loading="lazy"><figcaption>Imagen 4. Arriba la herramienta (ya ejecutada), abajo las instrucciones (sin ejecutar).</figcaption></figure>
+</section>
+<section class="paso" id="s22">
+  <p class="ruta">Tema 2 · Chef Personal</p>
+  <h2><span class="num">2.2</span> La herramienta <code>web_search</code></h2>
+  <h3>Qué significa</h3><p>Es una función de Python convertida en herramienta con <code>@tool</code>, para que el agente pueda buscar en internet.</p>
+<div class="tabla"><table><tr><th>Código</th><th>Qué hace</th></tr>
+<tr><td><code>from langchain.tools import tool</code></td><td>Trae la etiqueta que convierte una función en herramienta</td></tr>
+<tr><td><code>from typing import Dict, Any</code></td><td>Sirve para declarar qué tipo de dato devuelve</td></tr>
+<tr><td><code>tavily_client = TavilyClient()</code></td><td>Abre la conexión con Tavily usando la clave del <code>.env</code></td></tr>
+<tr><td><code>@tool</code></td><td>Marca la función como herramienta</td></tr>
+<tr><td><code>def web_search(query: str)</code></td><td>Su nombre, y recibe un texto: la búsqueda</td></tr>
+<tr><td><code>"""Search the web for information"""</code></td><td>La descripción que lee el modelo para decidir si usarla</td></tr>
+<tr><td><code>return tavily_client.search(query)</code></td><td>Busca y devuelve los resultados</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Herramienta (<em>tool</em>) que envuelve una API de búsqueda</div><div class="n"><b>Natural</b>Los ojos del chef en internet.</div></div>
+  <h3>En tu proyecto</h3><p>Tu notebook <code>1.5_personal_chef.ipynb</code> tiene este mismo código. En la traza del 23/11, la búsqueda tardó 2,77 s y devolvió unos 9.600 caracteres.</p>
+  <h3>Para qué sirve</h3><p>Para encontrar recetas reales en vez de depender solo de lo que el modelo aprendió.</p>
+  <h3>Por qué es importante conocerlo</h3><p>Es la parte que más hizo crecer la entrada: la segunda llamada al modelo leyó 4.397 tokens, contra 465 de la primera.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> <code>search(query, max_results=2)</code>. Medido: 28 % menos entrada y 19 % menos costo del modelo, aunque en una de dos ejecuciones el agente buscó dos veces.</li><li><b>Proceso:</b> devolver solo título, enlace y contenido de cada resultado. No lo medimos.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Manejar errores de la búsqueda para que el agente no se caiga.</li><li>Hacer la descripción más específica y comprobar si el agente la usa mejor.</li><li>Vigilar los créditos de Tavily.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> en la celda de la herramienta, probar <code>web_search.invoke({"query": "chicken rice recipe"})</code> y leer qué devuelve.</div>
+</section>
+<section class="paso" id="s23">
+  <p class="ruta">Tema 2 · Chef Personal</p>
+  <h2><span class="num">2.3</span> Las instrucciones: <code>system_prompt</code></h2>
+  <h3>Qué significa</h3><p>Un texto entre comillas triples, que permite varias líneas. Dice tres cosas:</p>
+<div class="tabla"><table><tr><th>Frase</th><th>En español</th><th>Función</th></tr>
+<tr><td>You are a personal chef. The user will give you a list of ingredients…</td><td>Eres un chef personal; te darán los ingredientes que les sobraron</td><td>Rol y qué va a recibir</td></tr>
+<tr><td>Using the web search tool, search the web for recipes…</td><td>Con la búsqueda web, busca recetas con esos ingredientes</td><td>Qué herramienta usar y cómo</td></tr>
+<tr><td>Return recipe suggestions and eventually the recipe instructions…</td><td>Devuelve sugerencias y, si las piden, la preparación</td><td>Qué entregar</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Prompt del sistema: rol, instrucciones y formato de salida</div><div class="n"><b>Natural</b>El puesto de trabajo explicado el primer día.</div></div>
+  <h3>En tu proyecto</h3><p>Está igual en tu notebook. El agente lo recibe al principio de <strong>cada</strong> llamada al modelo y no se guarda en la memoria. En la prueba del 23/11 buscó primero y dio la receta completa recién cuando se la pidieron.</p>
+  <h3>Para qué sirve</h3><p>Para que un modelo general se comporte como un chef que usa la búsqueda.</p>
+  <h3>Por qué es importante conocerlo</h3><p>Cambia lo que el agente hace, y como se reenvía en cada llamada, cada palabra se paga varias veces. El instructor dice que lo dejó simple y que se pueden sumar ejemplos o estructura para controlar mejor el resultado.</p>
+  <h3>Cómo optimizar los tokens y el proceso</h3><ul><li><b>Tokens:</b> pedir un largo máximo. En el agente escritor, «Maximum 100 words» bajó la salida 84 %; en el chef no lo medimos.</li><li><b>Proceso:</b> pedir «haz una sola búsqueda» para evitar vueltas de más. Hay que comprobar que lo respete.</li></ul>
+  <h3>Qué haría un AI engineer con esta información</h3><ul><li>Versionar el prompt y compararlo con los mismos casos.</li><li>Definir qué hacer si faltan ingredientes o si piden algo que no es cocina.</li><li>Tratar lo que llega de internet como información, no como órdenes.</li></ul>
+  <div class="objetivo"><b>Qué podés hacer vos:</b> agregar «Responde en español, con 3 opciones y menos de 120 palabras», ejecutar y comparar la traza.</div>
+</section>
+<section class="paso" id="s24">
+  <p class="ruta">Tema 2 · Chef Personal</p>
+  <h2><span class="num">2.4</span> Cómo se conectan en el paso siguiente</h2>
+  <p>Estas dos piezas todavía están sueltas. Se unen en la celda siguiente:</p>
+<pre><code>agent = create_agent(
+    model="claude-haiku-5-5",
+    tools=[web_search],              # la herramienta (2.2)
+    system_prompt=system_prompt,     # las instrucciones (2.3)
+    checkpointer=InMemorySaver()     # la memoria
+)</code></pre>
+  <div class="objetivo"><b>Idea principal:</b> primero se construyen y prueban las piezas, y después se arma el agente.</div>
+</section>
+
+<section class="paso" id="s25">
+  <p class="ruta">Tema 2 · Chef Personal</p>
+  <h2><span class="num">2.5</span> Cómo funciona el agente en LangGraph Studio</h2>
+  <figure><img src="imagenes-analisis/26-langgraph-studio-chef.png" alt="LangGraph Studio con el grafo del agente: start, model, tools y end" loading="lazy"><figcaption>Imagen 26. Video de la Lección 5 del curso.</figcaption></figure>
+  <h3>El recorrido</h3>
+  <ol><li><code>__start__</code>: entra tu mensaje.</li><li><code>model</code>: Claude decide si responde o si necesita una herramienta.</li><li><code>tools</code>: se ejecuta la búsqueda y el resultado vuelve a <code>model</code>.</li><li><code>__end__</code>: cuando ya puede responder, termina.</li></ol>
+  <p>La línea de ida y vuelta entre <code>model</code> y <code>tools</code> es un ciclo: puede repetirse. Las líneas punteadas son decisiones.</p>
+  <div class="tabla"><table><tr><th>En pantalla</th><th>Para qué sirve</th></tr>
+    <tr><td>Connected</td><td>Studio está conectado al servidor del agente</td></tr>
+    <tr><td>Graph / Chat</td><td>Ver el grafo o conversar</td></tr>
+    <tr><td>Interact / Trace</td><td>Probar el agente o revisar el detalle de lo ejecutado</td></tr>
+    <tr><td>Thread</td><td>La conversación actual; «+» abre otra</td></tr>
+    <tr><td>Memory</td><td>Ver la memoria guardada</td></tr>
+    <tr><td>Interrupts</td><td>Pausar el agente en un paso para revisarlo</td></tr>
+    <tr><td>Run experiment</td><td>Probarlo contra un dataset</td></tr></table></div>
+  <h3>Cómo se arranca en este proyecto</h3>
+  <pre><code>cd notebooks/module-1
+uv run langgraph dev</code></pre>
+  <p><code>langgraph.json</code> indica qué agente cargar: <code>1.5_personal_chef.py:agent</code>, con las claves de <code>.env</code>. El servidor queda en <code>http://127.0.0.1:2024</code> y se detiene con Ctrl + C.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Grafo de estados con ciclo ReAct servido en local</div><div class="n"><b>Natural</b>El mapa del cocinero: piensa, va a buscar, vuelve a pensar y entrega el plato.</div></div>
+  <h3>Diferencia con el Playground</h3><div class="tabla"><table><tr><th></th><th>Playground</th><th>LangGraph Studio</th></tr>
+    <tr><td>Qué prueba</td><td>Instrucciones y modelo</td><td>El agente completo</td></tr><tr><td>Búsqueda web</td><td>No (en tu prueba)</td><td>Sí</td></tr><tr><td>Dónde corre el código</td><td>LangSmith</td><td>Tu computadora</td></tr></table></div>
+</section>
+
+</div>
+<button id="arriba" type="button" aria-label="Volver al índice" onclick="document.getElementById('indice').scrollIntoView({behavior:'smooth'})">↑ Volver al índice</button>
+</body>
+</html>
