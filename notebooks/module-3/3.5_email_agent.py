@@ -69,7 +69,7 @@ async def dynamic_tool_call(
     authenticated = request.state.get("authenticated")
 
     if authenticated:
-        tools = [check_inbox, send_email]
+        tools = [authenticate, check_inbox, send_email]
     else:
         tools = [authenticate]
 
@@ -93,7 +93,7 @@ def dynamic_prompt_func(request: ModelRequest) -> str:
 
 
 agent = create_agent(
-        "gpt-5-nano",
+        "claude-haiku-5-5",
         tools=[authenticate, check_inbox, send_email],
         state_schema=AuthenticatedState,
         context_schema=EmailContext,

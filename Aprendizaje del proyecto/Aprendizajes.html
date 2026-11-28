@@ -93,7 +93,7 @@
   <div class="grupos">
 <div class="grupo"><h3>Tema 1. Preparar el equipo</h3><ol start="1"><li><a href="#p1">Definir el objetivo de la Academia</a></li><li><a href="#p2">Leer la guía oficial de preparación</a></li><li><a href="#p3">Revisar las herramientas ya instaladas</a></li><li><a href="#p4">Instalar uv</a></li><li><a href="#p5">Instalar extensiones de VS Code</a></li></ol></div>
 <div class="grupo"><h3>Tema 2. Crear el proyecto y proteger las claves</h3><ol start="6"><li><a href="#p6">Crear el proyecto con uv init</a></li><li><a href="#p7">Instalar las librerías con uv add</a></li><li><a href="#p8">Proteger las claves: .env.example y .gitignore</a></li><li><a href="#p9">Agregar el proveedor Anthropic</a></li><li><a href="#p10">Verificar que el entorno funciona</a></li><li><a href="#p11">Completar las claves del curso y crear el .env</a></li></ol></div>
-<div class="grupo"><h3>Tema 3. Notebooks, GitHub y práctica del curso</h3><ol start="12"><li><a href="#p12">Primer notebook "hello world" y elegir el kernel</a></li><li><a href="#p13">Primer commit y subirlo a GitHub</a></li><li><a href="#p14">Traer los notebooks del curso y adaptarlos a Claude</a></li><li><a href="#p15">Instalar LangGraph Studio</a></li><li><a href="#p16">Probar las Lecciones 4 y 5 con Claude</a></li></ol></div>
+<div class="grupo"><h3>Tema 3. Notebooks, GitHub y práctica del curso</h3><ol start="12"><li><a href="#p12">Primer notebook "hello world" y elegir el kernel</a></li><li><a href="#p13">Primer commit y subirlo a GitHub</a></li><li><a href="#p14">Traer los notebooks del curso y adaptarlos a Claude</a></li><li><a href="#p15">Instalar LangGraph Studio</a></li><li><a href="#p16">Probar las Lecciones 4 y 5 con Claude</a></li><li><a href="#p17">Adaptar el Wedding Planner y el agente de correo</a></li><li><a href="#p18">Entender MCP: cliente y servidor</a></li><li><a href="#p19">Contexto, estado y memoria</a></li></ol></div>
 <div class="grupo"><h3>Tema 4. Buenas prácticas</h3><ul><li><a href="#buenas-practicas">Buenas prácticas para construir proyectos</a></li><li><a href="#buenas-practicas-leccion">Buenas prácticas según la lección</a></li></ul></div>
 <div class="grupo"><h3>Tema 5. Seguimiento y consulta</h3><ul><li><a href="#pendiente">Lo que falta por hacer</a></li><li><a href="#glosario">Glosario rápido</a></li></ul></div>
   </div>
@@ -520,6 +520,78 @@ print(response['messages'][-1].text)    # antes: .content</code></pre>
   <div class="objetivo"><b>Objetivo principal:</b> cerrar el Módulo 1 con los notebooks probados en Claude y las limitaciones identificadas.</div>
 </section>
 
+<section class="paso" id="p17">
+  <h2><span class="num">17</span>Adaptar el Wedding Planner y el agente de correo</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se ejecutaron con Claude los notebooks <code>2.4_wedding_planners</code> y <code>3.5_email_agent</code>, para reemplazar las respuestas de OpenAI que venían guardadas. En el 3.5 también se cambió el modelo en el notebook y en su archivo <code>.py</code>. En ambos se lee la respuesta con <code>.text</code>.</p>
+  <p>En el agente de correo, Claude dudaba de su propia sesión porque la herramienta de inicio de sesión desaparecía después de usarla. Cambiar las instrucciones no bastó; se resolvió dejándola disponible. Leer y enviar correos sigue bloqueado hasta autenticarse.</p>
+<pre><code>tools = [authenticate, check_inbox, send_email]   # antes, sin authenticate</code></pre>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Herramientas dinámicas en un middleware</div>
+    <div class="n"><b>Natural</b>Cambiar, según la situación, la lista de cosas que el agente puede hacer.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Una salida guardada no demuestra que el código funcione con tu modelo. Además, que una celda corra sin errores no basta: hay que leer lo que respondió el agente.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> tener resultados reales con Claude y recordar que quitar a mitad de conversación una herramienta ya usada puede confundir al modelo.</div>
+</section>
+
+<section class="paso" id="p18">
+  <h2><span class="num">18</span>Entender MCP: cliente y servidor</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se repasó la lección 2.1 y se consultó en vivo el servidor de Kiwi: qué ofrece y una búsqueda de vuelos de prueba. Respondió con las herramientas <code>search-flight</code> y <code>feedback-to-devs</code>, sin recursos ni plantillas.</p>
+  <table>
+    <tr><th>Pieza</th><th>Qué hace</th></tr>
+    <tr><td>Servidor MCP</td><td>Ofrece herramientas, información y plantillas, y ejecuta lo que se le pide. Su dueño decide qué ofrece.</td></tr>
+    <tr><td>Cliente MCP</td><td>Se conecta, pregunta qué hay y envía las peticiones.</td></tr>
+    <tr><td>Modelo (Claude)</td><td>Está del lado del cliente: decide qué pedir y explica la respuesta. No hace la conexión.</td></tr>
+  </table>
+<pre><code>async with client.session("kiwi") as s:
+    print([t.name for t in (await s.list_tools()).tools])
+    print([r.name for r in (await s.list_resources()).resources])
+    print([p.name for p in (await s.list_prompts()).prompts])</code></pre>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Model Context Protocol (MCP)</div>
+    <div class="n"><b>Natural</b>Un enchufe estándar, como el USB, para conectar aplicaciones de IA con herramientas e información.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>API frente a MCP</div>
+    <div class="n"><b>Natural</b>Con una API el programador fija qué se llama; con MCP el agente pregunta qué hay y el modelo elige. Un servidor MCP suele usar una API por dentro.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>MCP evita programar la misma conexión en cada aplicación. No siempre hace falta: se agrega cuando da un acceso que no se tiene, un límite que se necesita o algo que se va a reutilizar. Antes de conectar un servidor hay que revisar quién lo hizo y qué datos recibe.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> distinguir quién ofrece, quién pide y quién decide.</div>
+</section>
+
+<section class="paso" id="p19">
+  <h2><span class="num">19</span>Contexto, estado y memoria</h2>
+  <h3>Qué se hizo</h3>
+  <p>Se estudió la lección 2.2 con el ejemplo del color favorito. El modelo no lee el contexto por sí solo: lo hace una herramienta mediante <code>ToolRuntime</code>, y el modelo solo conoce lo que esa herramienta le devuelve.</p>
+<pre><code>context=ColourContext()                          # valor por defecto: blue
+context=ColourContext(favourite_colour="green")  # otro valor
+
+return runtime.context.favourite_colour          # dentro de la herramienta</code></pre>
+  <table>
+    <tr><th>Concepto</th><th>Qué es</th><th>¿Cambia durante la ejecución?</th></tr>
+    <tr><td>Contexto</td><td>Datos que entrega la aplicación al llamar al agente (rol, idioma)</td><td>No, por diseño</td></tr>
+    <tr><td>Estado</td><td>Lo que se va anotando: mensajes y datos propios</td><td>Sí</td></tr>
+    <tr><td>Checkpoint</td><td>Punto de guardado del estado; se continúa con el mismo <code>thread_id</code></td><td>Se crea a medida que el agente avanza</td></tr>
+  </table>
+  <h3>Sincronizando palabras</h3>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Contexto de ejecución (runtime context)</div>
+    <div class="n"><b>Natural</b>Una credencial que se entrega al empezar y que el agente no reescribe.</div>
+  </div>
+  <div class="dic">
+    <div class="t"><b>Técnico</b>Estado (state)</div>
+    <div class="n"><b>Natural</b>La libreta de apuntes del agente. No es la ruta que sigue, sino lo que va registrando.</div>
+  </div>
+  <h3>Por qué se hizo</h3>
+  <p>Permite que un mismo agente atienda a personas distintas sin enviar todos sus datos al modelo, y que recuerde lo necesario durante la conversación.</p>
+  <div class="objetivo"><b>Objetivo principal:</b> saber qué dato va en el contexto y cuál en el estado.</div>
+</section>
+
 <section class="paso" id="buenas-practicas">
   <h2>Buenas prácticas para construir proyectos con LangChain</h2>
   <p>Prácticas generales para cualquier proyecto con LangChain, VS Code y modelos como Claude, no ligadas a una lección. Cada una sale de algo que ya hicimos o nos pasó. Se agregan nuevas a medida que aparezcan las fundamentales. Los números y tiempos son de pruebas sueltas: sirven de ejemplo, no de promedio.</p>
@@ -920,7 +992,9 @@ agent.invoke({"messages": [pregunta]}, config)                           # se us
     <tr><td>Traer los notebooks del curso (<code>module-1/1.1_foundational_models.ipynb</code> y siguientes)</td><td>Repositorio oficial del curso</td><td><span class="estado">hecho</span></td></tr>
     <tr><td>Instalar <code>langchain-google-genai</code> (el notebook 1.1 usa Gemini)</td><td>Este proyecto</td><td><span class="estado">hecho</span></td></tr>
     <tr><td>Probar el audio del 1.4 con un modelo que lo soporte (Claude no lo acepta); requiere <code>sounddevice</code>, <code>scipy</code> y <code>tqdm</code></td><td><code>notebooks/module-1</code></td><td><span class="estado pend">pendiente</span></td></tr>
-    <tr><td>Adaptar a Claude los notebooks de los módulos 2 y 3 (al llegar a ellos)</td><td><code>notebooks/module-2</code>, <code>module-3</code></td><td><span class="estado pend">pendiente</span></td></tr>
+    <tr><td>Adaptar a Claude los notebooks del módulo 2 (los embeddings de <code>bonus_rag</code> siguen en OpenAI)</td><td><code>notebooks/module-2</code></td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Adaptar a Claude el agente de correo (3.5)</td><td><code>notebooks/module-3</code></td><td><span class="estado">hecho</span></td></tr>
+    <tr><td>Adaptar a Claude 3.2, 3.3 y los tres 3.4 (al llegar a cada lección)</td><td><code>notebooks/module-3</code></td><td><span class="estado pend">pendiente</span></td></tr>
     <tr><td>Decidir el título general de los aprendizajes de preparación</td><td>Este documento</td><td><span class="estado pend">pendiente</span></td></tr>
   </table>
 </section>
