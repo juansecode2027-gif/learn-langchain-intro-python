@@ -98,7 +98,7 @@
 <div class="wrap" id="inicio">
 <header>
   <h1>Análisis de resultados</h1>
-  <p>Academia 1 · LangChain y LangSmith · 2 temas</p>
+  <p>Academia 1 · LangChain y LangSmith · 3 temas</p>
   <div class="meta">Cada captura analizada se agrega dentro de su tema · Creado el 2026-11-23 · <a href="Aprendizajes.html">Ir a Aprendizajes</a></div>
 </header>
 <nav id="indice" aria-label="Índice">
@@ -106,6 +106,7 @@
   <div class="grupos">
 <div class="grupo"><h3><a href="#t1">Tema 1. LangSmith: leer las trazas</a></h3><div class="sub2"><div><h4>Resultados</h4><ul><li><a href="#s11">1.1 Las capturas analizadas</a></li><li><a href="#s12">1.2 Los tres primeros resultados, comparados</a></li></ul></div><div><h4>Velocidad y gasto</h4><ul><li><a href="#s13">1.3 Latencia (<em>Latency</em>)</a></li><li><a href="#s14">1.4 Tokens</a></li><li><a href="#s15">1.5 Costo (<em>Cost</em>)</a></li><li><a href="#s16">1.6 Primer token (<em>First Token</em>)</a></li></ul></div><div><h4>Calidad</h4><ul><li><a href="#s17">1.7 Dataset</a></li><li><a href="#s18">1.8 Cola de anotación (<em>Annotation Queue</em>)</a></li><li><a href="#s111">1.11 Feedback</a></li></ul></div><div><h4>Organización</h4><ul><li><a href="#s19">1.9 Etiquetas (<em>Tags</em>)</a></li><li><a href="#s110">1.10 Metadata</a></li></ul></div><div><h4>Conclusiones</h4><ul><li><a href="#s112">1.12 Cómo usar todo junto</a></li><li><a href="#s113">1.13 Experimento: dos optimizaciones medidas</a></li><li><a href="#s114">1.14 Origen de las trazas y panel de estadísticas</a></li><li><a href="#s115">1.15 Tu primer dataset: chef-pruebas</a></li><li><a href="#s116">1.16 El Playground en modo evaluación</a></li><li><a href="#s117">1.17 El resumen del proyecto (Overview)</a></li><li><a href="#s118">1.18 Preparar el Playground a mano</a></li><li><a href="#s119">1.19 Modo comparación: columnas A y B</a></li><li><a href="#s120">1.20 Studio en la web: crear un agente</a></li><li><a href="#s121">1.21 System del chef y modelo Claude</a></li><li><a href="#s122">1.22 Guardar el prompt</a></li><li><a href="#s123">1.23 Prompt guardado y variable enlazada</a></li><li><a href="#s124">1.24 Commit: guardar una nueva versión</a></li><li><a href="#s125">1.25 Prompt listo con Haiku</a></li><li><a href="#s126">1.26 Evaluate Mode antes de elegir el dataset</a></li><li><a href="#s127">1.27 Dataset cargado: listo para ejecutar</a></li><li><a href="#s128">1.28 Primer experimento: todas las filas fallan</a></li><li><a href="#s129">1.29 Crear una clave nueva</a></li><li><a href="#s130">1.30 Dos claves distintas</a></li><li><a href="#s131">1.31 Primer experimento exitoso</a></li></ul></div></div></div>
 <div class="grupo"><h3><a href="#t2">Tema 2. Chef Personal: herramienta e instrucciones</a></h3><ul><li><a href="#s21">2.1 La captura analizada</a></li><li><a href="#s22">2.2 La herramienta web_search</a></li><li><a href="#s23">2.3 Las instrucciones: system_prompt</a></li><li><a href="#s24">2.4 Cómo se conectan</a></li><li><a href="#s25">2.5 Cómo funciona en LangGraph Studio</a></li></ul></div>
+<div class="grupo"><h3><a href="#t3">Tema 3. Wedding Planner: experimentos para optimizar el agente de viajes</a></h3><ul><li><a href="#s31">3.1 Por qué hacemos estos experimentos</a></li><li><a href="#s32">3.2 Lo que mostró la traza completa</a></li><li><a href="#s33">3.3 Cómo se diseñó el experimento</a></li><li><a href="#s34">3.4 Experimento A frente a B: una sola búsqueda</a></li><li><a href="#s35">3.5 Dentro de una ejecución B</a></li><li><a href="#s36">3.6 Tu medición: el punto de partida</a></li><li><a href="#s37">3.7 Los cambios propuestos y por qué</a></li><li><a href="#s38">3.8 Conclusiones hasta ahora</a></li></ul></div>
   </div>
 </nav>
 <h2 class="tema" id="t1">Tema 1. LangSmith: leer las trazas</h2>
@@ -726,6 +727,128 @@ uv run langgraph dev</code></pre>
   <div class="dic"><div class="t"><b>Técnico</b>Grafo de estados con ciclo ReAct servido en local</div><div class="n"><b>Natural</b>El mapa del cocinero: piensa, va a buscar, vuelve a pensar y entrega el plato.</div></div>
   <h3>Diferencia con el Playground</h3><div class="tabla"><table><tr><th></th><th>Playground</th><th>LangGraph Studio</th></tr>
     <tr><td>Qué prueba</td><td>Instrucciones y modelo</td><td>El agente completo</td></tr><tr><td>Búsqueda web</td><td>No (en tu prueba)</td><td>Sí</td></tr><tr><td>Dónde corre el código</td><td>LangSmith</td><td>Tu computadora</td></tr></table></div>
+</section>
+
+<h2 class="tema" id="t3">Tema 3. Wedding Planner: experimentos para optimizar el agente de viajes</h2>
+
+<section class="paso" id="s31">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.1</span> Por qué hacemos estos experimentos</h2>
+  <p>El Wedding Planner (notebook <code>2.4_wedding_planners.ipynb</code>) es un equipo de cuatro agentes: un coordinador y tres especialistas (vuelos, lugares y música). Funciona, pero tarda y gasta más de lo necesario. Queremos saber <strong>dónde se pierde el tiempo</strong> y <strong>si un cambio pequeño lo mejora sin empeorar la respuesta</strong>.</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Optimización de latencia y costo de tokens mediante pruebas A/B con trazas</div><div class="n"><b>Natural</b>Cambiar una cosa a la vez, medir antes y después, y quedarnos solo con lo que de verdad mejora.</div></div>
+  <h3>El método</h3>
+  <ol><li><strong>Observar</strong> una traza en LangSmith para encontrar el paso más lento.</li><li><strong>Proponer</strong> un cambio que ataque esa causa.</li><li><strong>Medir</strong> la versión actual y la modificada, varias veces cada una.</li><li><strong>Comparar</strong> tiempo, tokens y calidad, y decidir.</li></ol>
+  <div class="objetivo"><b>Objetivo:</b> que el agente de viajes responda igual de bien, en menos tiempo y con menos tokens. Es un primer paso hacia un agente listo para producción.</div>
+</section>
+
+<section class="paso" id="s32">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.2</span> Lo que mostró la traza completa</h2>
+  <p>Traza de una boda de Bogotá a Cartagena para 50 invitados, género Latin, del 29/11/2026.</p>
+  <div class="tabla"><table><tr><th>Dato</th><th>Valor</th><th>Qué significa</th></tr>
+    <tr><td>Tiempo total</td><td>42,96 s</td><td>Desde la pregunta hasta la respuesta del coordinador</td></tr>
+    <tr><td>Agente de viajes (<code>search_flights</code>)</td><td>32,53 s</td><td>Cerca del 76 % del total: es el <strong>cuello de botella</strong></td></tr>
+    <tr><td>Primera llamada al modelo del agente de viajes</td><td>6.442 tokens</td><td>Unas 6 veces la del coordinador; la descripción de la herramienta de Kiwi ocupa mucho</td></tr>
+    <tr><td>Búsquedas en Kiwi</td><td>12,33 s y 2,75 s</td><td>La segunda, ordenada por duración, devolvió los mismos vuelos que la primera</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Cuello de botella en la vista Waterfall</div><div class="n"><b>Natural</b>La barra más larga del cronómetro: lo que más hace esperar.</div></div>
+  <div class="objetivo"><b>Por eso elegimos el agente de viajes:</b> es lo que más tarda, y su búsqueda repetida no aportaba vuelos nuevos.</div>
+</section>
+
+<section class="paso" id="s33">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.3</span> Cómo se diseñó el experimento</h2>
+  <ul>
+    <li>Se prueba <strong>solo el agente de viajes</strong>, sin el resto del equipo, para que lo medido sea suyo.</li>
+    <li>Siempre la misma petición: <code>Find flights from Bogotá to Cartagena</code>.</li>
+    <li><strong>3 ejecuciones</strong> por versión, porque el agente no responde igual cada vez.</li>
+    <li>Cada ejecución lleva una etiqueta (<code>AB-viajes-A</code>, <code>viajes-base</code>…) para encontrarla en LangSmith.</li>
+    <li>Se anota: segundos, número de búsquedas, fechas buscadas, tokens de entrada y de salida, y el precio más bajo encontrado.</li>
+  </ul>
+  <div class="dic"><div class="t"><b>Técnico</b>Variable controlada y réplicas</div><div class="n"><b>Natural</b>Cambiar una sola cosa y repetir la prueba para no fiarse de un resultado de suerte.</div></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Mediana</div><div class="n"><b>Natural</b>El valor del medio al ordenar los resultados. No se deja engañar por un caso raro.</div></div>
+</section>
+
+<section class="paso" id="s34">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.4</span> Experimento A frente a B: una sola búsqueda</h2>
+  <h3>Qué se cambió y por qué</h3>
+  <p>Una sola frase de las instrucciones (<code>system_prompt</code>) del agente de viajes:</p>
+  <div class="tabla"><table><tr><th>Versión</th><th>Frase</th><th>En español</th></tr>
+    <tr><td>A (original)</td><td><code>You may need to make multiple searches to iteratively find the best options.</code></td><td>Puede que necesites varias búsquedas</td></tr>
+    <tr><td>B</td><td><code>Make exactly one flight search. Search again only if that search fails or returns no usable results.</code></td><td>Haz una sola búsqueda; repite solo si falla o no sirve</td></tr></table></div>
+  <p><strong>Por qué:</strong> la traza mostró que repetir la búsqueda con otro orden daba los mismos vuelos. Cada búsqueda extra cuesta espera en Kiwi y tokens, porque su resultado se reenvía al modelo.</p>
+  <h3>Resultado (promedio de 3 ejecuciones, 29/11/2026)</h3>
+  <div class="tabla"><table><tr><th>Medida</th><th>A</th><th>B</th><th>Cambio</th></tr>
+    <tr><td>Búsquedas</td><td>4</td><td>2</td><td>la mitad</td></tr>
+    <tr><td>Tiempo</td><td>21,2 s</td><td>17,2 s</td><td>19 % menos</td></tr>
+    <tr><td>Tokens de entrada</td><td>37.030</td><td>27.433</td><td>26 % menos</td></tr>
+    <tr><td>Tokens de salida</td><td>2.984</td><td>2.434</td><td>18 % menos</td></tr>
+    <tr><td>Llamadas al modelo</td><td>3</td><td>3</td><td>igual</td></tr>
+    <tr><td>Precio más bajo</td><td>€37 en las 3</td><td>€37 en 2; US$41 en 1 (buscó en dólares)</td><td>parecido</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Reducción de llamadas a herramientas por restricción en el prompt</div><div class="n"><b>Natural</b>Decirle al agente «no repitas si ya tienes la respuesta» y comprobar que obedece.</div></div>
+  <h3>El hallazgo inesperado</h3>
+  <p>Las <strong>6 ejecuciones</strong> buscaron primero en <strong>2026</strong>, fechas ya pasadas, y luego repitieron en 2027. El agente no sabe qué día es. Por eso B sigue haciendo 2 búsquedas aunque le pedimos una.</p>
+  <div class="objetivo"><b>Resultado:</b> B mejora tiempo y tokens con una calidad parecida. Pero la mitad de sus búsquedas todavía se desperdicia por la fecha.</div>
+</section>
+
+<section class="paso" id="s35">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.5</span> Dentro de una ejecución B</h2>
+  <p>Traza <code>viajes-B-3</code>: 16,66 s. Cada <code>ChatAnthropic</code> es una llamada al modelo del <strong>mismo agente</strong>, no un agente distinto.</p>
+  <div class="tabla"><table><tr><th>Paso</th><th>Tiempo</th><th>Qué pasó</th></tr>
+    <tr><td>1. <code>model</code></td><td>2,47 s</td><td>Decide buscar, con fecha 15/03/2026 (pasada)</td></tr>
+    <tr><td>2. <code>search-flight</code></td><td>2,36 s</td><td>Kiwi busca en 2026</td></tr>
+    <tr><td>3. <code>model</code></td><td>1,66 s</td><td>Ve que no sirve y aplica la excepción: buscar de nuevo</td></tr>
+    <tr><td>4. <code>search-flight</code></td><td>3,55 s</td><td>Kiwi busca en 2027</td></tr>
+    <tr><td>5. <code>model</code></td><td>6,62 s</td><td>Redacta la respuesta: el paso más largo (40 %)</td></tr></table></div>
+  <div class="barra" role="img" aria-label="Claude 64,5 por ciento del tiempo, Kiwi 35,5 por ciento"><span class="m" style="width:64.5%"></span><span class="h" style="width:35.5%"></span></div>
+  <p class="ley"><i class="m"></i>Claude: 10,75 s <i class="h"></i>Kiwi: 5,91 s</p>
+  <div class="dic"><div class="t"><b>Técnico</b>Ciclo ReAct: razonar, actuar, observar</div><div class="n"><b>Natural</b>El agente piensa, busca, mira lo que trajo y vuelve a pensar hasta poder responder.</div></div>
+  <div class="objetivo"><b>Lo que enseña:</b> los pasos 2 y 3 (unos 4 s) existen solo por la fecha equivocada, y redactar es lo más lento. Ahí apuntan los siguientes cambios.</div>
+</section>
+
+<section class="paso" id="s36">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.6</span> Tu medición: el punto de partida</h2>
+  <p>Ejecutaste el medidor en tu notebook con las instrucciones originales (<code>VERSION = "base"</code>).</p>
+  <div class="tabla"><table><tr><th>Ejecución</th><th>Segundos</th><th>Búsquedas</th><th>Fechas</th><th>Tokens entrada / salida</th></tr>
+    <tr><td>1</td><td>58,2</td><td>4</td><td>2 en 2026, 2 en 2027</td><td>37.223 / 2.661</td></tr>
+    <tr><td>2</td><td>19,8</td><td>4</td><td>2 en 2026, 2 en 2027</td><td>36.811 / 3.080</td></tr>
+    <tr><td>3</td><td>22,2</td><td>4</td><td>2 en 2026, 2 en 2027</td><td>37.044 / 3.873</td></tr>
+    <tr><td><strong>Resumen</strong></td><td><strong>22,2 (mediana)</strong></td><td><strong>4</strong></td><td><strong>la mitad en el pasado</strong></td><td><strong>37.026 / 3.205 (promedio)</strong></td></tr></table></div>
+  <ul>
+    <li>La ejecución 1 tardó casi el triple con consumo parecido: es un <strong>caso atípico</strong>. Por eso se usa la mediana; el promedio (33,4 s) exageraría.</li>
+    <li>Coincide con la versión A del experimento anterior: unos 21 s y 37.030 tokens de entrada. Los resultados se repiten.</li>
+  </ul>
+  <div class="dic"><div class="t"><b>Técnico</b>Línea base (<em>baseline</em>)</div><div class="n"><b>Natural</b>Pesarse antes de empezar la dieta, para saber después si funcionó.</div></div>
+  <p><strong>Siguiente medición:</strong> <code>v1-una</code> (la frase de la versión B en tu notebook). <em>Pendiente de ejecutar.</em></p>
+</section>
+
+<section class="paso" id="s37">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.7</span> Los cambios propuestos y por qué</h2>
+  <p>Se aplican en la celda <code># Travel agent</code>, uno por vez y acumulándose.</p>
+  <div class="tabla"><table><tr><th>Versión</th><th>Cambio</th><th>Por qué lo propusimos</th><th>Estado</th></tr>
+    <tr><td><code>base</code></td><td>Ninguno</td><td>Tener con qué comparar</td><td>Medida</td></tr>
+    <tr><td><code>v1-una</code></td><td>Pedir una sola búsqueda</td><td>Búsquedas repetidas que no aportaban (3.2)</td><td>Medida en mi prueba; falta la tuya</td></tr>
+    <tr><td><code>v2-fecha</code></td><td>Darle la fecha de hoy: <code>Today is {date.today():%d/%m/%Y}. Only search future dates.</code></td><td>Todas las pruebas buscaron primero en fechas pasadas (3.4)</td><td>Pendiente</td></tr>
+    <tr><td><code>v3-corta</code></td><td>Respuesta breve: <code>Reply with at most 5 options and no extra commentary.</code></td><td>Redactar fue el paso más largo (3.5)</td><td>Pendiente</td></tr>
+    <tr><td><code>v4-herramienta</code></td><td>Dejar solo <code>search-flight</code> y quitar <code>feedback-to-devs</code></td><td>Menos tokens y no enviar datos a Kiwi sin querer</td><td>Pendiente</td></tr></table></div>
+  <div class="dic"><div class="t"><b>Técnico</b>Ingeniería de prompts y reducción del conjunto de herramientas</div><div class="n"><b>Natural</b>Darle mejores indicaciones al agente y quitarle las herramientas que no usa.</div></div>
+</section>
+
+<section class="paso" id="s38">
+  <p class="ruta">Tema 3 · Experimentos</p>
+  <h2><span class="num">3.8</span> Conclusiones hasta ahora</h2>
+  <ol>
+    <li><strong>Las trazas señalan dónde actuar.</strong> Sin la vista Waterfall no habríamos visto que el agente de viajes ocupa tres cuartas partes del tiempo.</li>
+    <li><strong>Una frase en las instrucciones cambia el comportamiento.</strong> Pedir una búsqueda redujo el tiempo cerca de un 19 % y los tokens de entrada cerca de un 26 %.</li>
+    <li><strong>Optimizar destapa otros problemas.</strong> La causa principal de las búsquedas repetidas es que el agente no sabe la fecha de hoy.</li>
+    <li><strong>Hay que medir varias veces.</strong> Una ejecución de 58 s entre otras de unos 20 s habría llevado a conclusiones falsas.</li>
+    <li><strong>Más rápido no basta.</strong> Hay que revisar que las opciones sigan siendo buenas: fechas futuras, precio y enlace.</li>
+  </ol>
+  <p><strong>Límites:</strong> son pocas ejecuciones, con una sola ruta (Bogotá → Cartagena), y los precios y tiempos de Kiwi cambian. Las cifras sirven para comparar versiones, no como promedio general.</p>
+  <div class="objetivo"><b>Próximo paso:</b> medir <code>v1-una</code> en tu notebook y después <code>v2-fecha</code>, que debería eliminar la búsqueda en fechas pasadas.</div>
 </section>
 
 </div>

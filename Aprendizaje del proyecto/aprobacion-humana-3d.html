@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprobación humana en 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a technical explainer for one student
+   IDEA a control room: the request travels as a glowing token between stations on a night platform
+   PICTURE a 3D platform with the agent robot, Claude, tools, the approval gate, the vault and the LangSmith tower; the token follows each numbered step
+   COLOUR night #0b1726 scene, sky #4fb3e8 LangChain, mint #3ddc97 LangGraph, coral #ef8354 Claude, yellow #ffd166 LangSmith, orange #ff7a1a token
+   TYPE Outfit 600 + Inter, JetBrains Mono for code
+   LAYOUT laptop: scene left 60%, step panel right, numbered steps and framework map below; phone: title, scene, controls, panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#10223a,#e8eef6);--mute:light-dark(#4a5b72,#9fb0c6);--line:light-dark(#dbe3ee,#22324a);--card:light-dark(#f4f7fb,#111c2e);--sky:#4fb3e8;--mint:#3ddc97;--coral:#ef8354;--sun:#ffd166;--org:#ff7a1a;--you:#cfd8e3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,46px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:600 26px/1.15 Outfit,sans-serif;letter-spacing:-.01em;margin:0 0 14px}
+h3{font:600 20px/1.2 Outfit,sans-serif;margin:0}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+.main{display:grid;gap:20px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin-top:22px;align-items:stretch}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#0b1726;min-height:520px;touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);background:rgba(11,23,38,.82);color:#e8eef6;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:3px 8px;font:500 13px/1.3 Inter,sans-serif;white-space:nowrap;transition:border-color .2s,background .2s}
+.lbl small{display:block;color:#9fb0c6;font-size:11px}
+.lbl.on{border-color:var(--org);background:rgba(60,28,8,.9)}
+.lbl.on small{color:#ffc79e}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.badge{background:var(--org);color:#1a0b00;font:600 15px Outfit,sans-serif;border-radius:999px;padding:4px 12px}
+.hint{color:#9fb0c6;font-size:13px;background:rgba(11,23,38,.7);border-radius:8px;padding:4px 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.num{font:600 54px/1 Outfit,sans-serif;color:var(--org);letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.sync{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.sync b{color:var(--mute);font-weight:600}
+pre{margin:0;background:#0b1726;color:#dce7f5;border-radius:10px;padding:12px;font:13px/1.5 'JetBrains Mono',monospace;overflow-x:auto}
+.who{display:flex;flex-wrap:wrap;gap:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sky)}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.pri{background:var(--org);border-color:var(--org);color:#1a0b00}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.segl{font-size:14px;color:var(--mute);margin-left:6px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.steps button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:8px 12px}
+.steps button[aria-current=true]{border-color:var(--org);box-shadow:inset 0 0 0 1px var(--org)}
+.steps .n{font:600 20px Outfit,sans-serif;color:var(--org);min-width:1.6em}
+.map{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.layer{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:14px;background:var(--card)}
+.layer p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.layer code,.panel code{font-family:'JetBrains Mono',monospace;font-size:13px}
+.layer .s{margin-top:8px;font-size:14px;font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{min-height:380px}}
+@media(prefers-reduced-motion:reduce){.lbl{transition:none}}
+</style>
+
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<section class="band"><div class="in">
+  <h1>Aprobación humana, paso a paso en 3D</h1>
+  <p class="lead">El recorrido del notebook 3.3: el agente lee un correo, redacta una respuesta y se detiene antes de enviarla hasta que tú decides. Sigue la esfera naranja por cada estación.</p>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="lbls" id="lbls"></div>
+      <div class="hud"><span class="badge" id="hudn">Paso 1 de 13</span><span class="hint">Arrastra para girar</span></div>
+    </div>
+    <aside class="panel" aria-live="polite">
+      <div style="display:flex;align-items:flex-end;gap:14px"><span class="num" id="pn">1</span><h3 id="pt"></h3></div>
+      <span class="chip" id="pl"></span>
+      <p id="ps" style="margin:0"></p>
+      <div class="sync"><b>Técnico</b><span id="ptec"></span><b>Natural</b><span id="pnat"></span></div>
+      <pre id="pc"></pre>
+      <div><div style="font-size:14px;color:var(--mute);margin-bottom:6px">Elementos que intervienen</div><div class="who" id="pw"></div></div>
+    </aside>
+  </div>
+
+  <div class="ctrl">
+    <button id="prev" aria-label="Paso anterior">◀ Anterior</button>
+    <button id="next" class="pri">Siguiente ▶</button>
+    <button id="play">Reproducir todo</button>
+    <span class="segl">Tu decisión en el paso 10:</span>
+    <span class="seg" role="group" aria-label="Decisión">
+      <button data-b="approve" aria-pressed="true">Aprobar</button><button data-b="reject" aria-pressed="false">Rechazar</button><button data-b="edit" aria-pressed="false">Editar</button>
+    </span>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Los 13 pasos, de punta a punta</h2>
+  <ol class="steps" id="list"></ol>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>A qué parte del framework llega cada paso</h2>
+  <div class="map" id="map"></div>
+  <p class="note">Basado en el notebook <code>3.3_hitl.ipynb</code> ejecutado con <code>claude-haiku-5-5</code>. El envío del correo es simulado: la herramienta solo devuelve «Email sent».</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const L={code:{n:'Tu código (notebook)',c:'#cfd8e3'},lc:{n:'LangChain',c:'#4fb3e8'},lg:{n:'LangGraph',c:'#3ddc97'},cl:{n:'Claude (API de Anthropic)',c:'#ef8354'},ls:{n:'LangSmith',c:'#ffd166'}};
+const ST={user:{n:'Tú',l:'code',p:[-6.2,0,3]},agent:{n:'Agente',l:'lc',p:[-1.6,0,0.4]},claude:{n:'Claude',l:'cl',p:[-1.8,0,-4]},read:{n:'read_email',l:'lc',p:[2.6,0,3.2]},gate:{n:'Middleware de aprobación',l:'lc',p:[2.8,0,-0.4]},send:{n:'send_email',l:'lc',p:[6.6,0,-0.4]},vault:{n:'Checkpointer',l:'lg',p:[2.6,0,-4.4]},smith:{n:'LangSmith',l:'ls',p:[6.8,0,-5.4]}};
+const B={approve:'Aprobar',reject:'Rechazar',edit:'Editar'};
+const S=[
+{t:'Se crean las herramientas',l:'lc',path:['read','send'],s:'Se preparan dos herramientas: una lee el correo y otra lo envía. El envío es simulado.',tec:'Herramientas con <code>@tool</code>',nat:'Las manos del agente: leer y enviar.',c:'@tool\ndef read_email(runtime: ToolRuntime) -> str:\n    return runtime.state["email"]\n\n@tool\ndef send_email(body: str) -> str:\n    return "Email sent"'},
+{t:'Se arma el agente',l:'lc',path:['agent'],s:'Se junta todo: Claude como cerebro, las dos herramientas, una libreta con el correo, un lugar donde guardar la partida y la regla: enviar necesita permiso.',tec:'<code>create_agent</code> con <code>HumanInTheLoopMiddleware</code>',nat:'Contratar al asistente y darle sus reglas.',c:'agent = create_agent(\n    model="claude-haiku-5-5",\n    tools=[read_email, send_email],\n    state_schema=EmailState,\n    checkpointer=InMemorySaver(),\n    middleware=[HumanInTheLoopMiddleware(\n        interrupt_on={"read_email": False,\n                      "send_email": True})])'},
+{t:'Tú haces el pedido',l:'code',path:['user','agent'],s:'Pides leer el correo y responderlo de inmediato, y entregas el correo de John en la libreta. Es la conversación número 1.',tec:'<code>agent.invoke</code> con <code>thread_id</code>',nat:'Darle la tarea y el número de expediente.',c:'agent.invoke(\n    {"messages": [HumanMessage("Please read my email...")],\n     "email": "Hi Seán, I\'m going to be late..."},\n    config={"configurable": {"thread_id": "1"}})'},
+{t:'Claude decide leer',l:'cl',path:['agent','claude'],s:'El agente le envía a Claude las instrucciones, tu pedido y la lista de herramientas. Claude responde: «usa read_email». Todavía no lee nada; solo decide.',tec:'Llamada al modelo con una <em>tool call</em>',nat:'El asistente piensa qué hacer primero.',c:'AIMessage(tool_calls=[{"name": "read_email", "args": {}}])'},
+{t:'Se lee el correo sin pedir permiso',l:'lc',path:['claude','agent','read'],s:'La regla de read_email es False, así que corre directo. Toma el texto de John desde la libreta y se lo devuelve a Claude.',tec:'<code>interrupt_on={"read_email": False}</code>',nat:'Leer no es peligroso: no hace falta firma.',c:'ToolMessage("Hi Seán, I\'m going to be late for our\nmeeting tomorrow. Can we reschedule? Best, John.")'},
+{t:'Claude redacta y pide enviar',l:'cl',path:['read','agent','claude'],s:'Claude recibe el correo, escribe una respuesta y pide usar send_email con ese texto.',tec:'Segunda llamada al modelo; nueva <em>tool call</em>',nat:'El asistente prepara la carta y la lleva a enviar.',c:'tool_calls=[{"name": "send_email",\n  "args": {"body": "Hi John, No problem,\n           let\'s reschedule..."}}]'},
+{t:'El middleware detiene el envío',l:'lc',path:['claude','gate'],s:'Antes de ejecutar send_email, el control revisa su regla: True. Baja la barrera y arma una solicitud de aprobación con el borrador.',tec:'<code>HumanInTheLoopMiddleware</code> intercepta la herramienta',nat:'Un guardia que no deja salir la carta sin firma.',c:'interrupt_on={"send_email": True}\n# allowed_decisions: approve, edit, reject'},
+{t:'Se guarda la partida',l:'lg',path:['gate','vault'],s:'Todo queda guardado bajo la conversación 1: los mensajes, el correo y la acción pendiente. Sin este guardado, el agente no podría retomar después.',tec:'<code>InMemorySaver</code> (checkpointer) por <code>thread_id</code>',nat:'Guardar la partida antes de ir a preguntar.',c:'checkpointer=InMemorySaver()\nconfig = {"configurable": {"thread_id": "1"}}'},
+{t:'Te llega la pausa',l:'lg',path:['vault','user'],s:'La ejecución termina y te devuelve __interrupt__ con el borrador. Nada se ha enviado todavía.',tec:'<code>Interrupt</code> en la respuesta',nat:'Te dejan la carta sobre el escritorio para que la revises.',c:'response["__interrupt__"][0].value\n  ["action_requests"][0]["args"]["body"]\n# "Hi John, No problem, let\'s reschedule..."'},
+{t:'Decides',l:'lg',path:['user','agent'],s:{approve:'Respondes approve: el correo puede salir tal como está.',reject:'Respondes reject con un motivo: «No, fírmalo como Your merciful leader, Seán». En el notebook esto pasa en la conversación 2.',edit:'Respondes edit con tu propio texto. Saldrá tu versión, no la de Claude.'},tec:'<code>Command(resume=...)</code> con el mismo <code>thread_id</code>',nat:'Firmar, devolver con comentarios o corregir tú mismo.',c:{approve:'agent.invoke(Command(resume={"decisions":\n    [{"type": "approve"}]}), config=config)',reject:'agent.invoke(Command(resume={"decisions": [{\n    "type": "reject",\n    "message": "No please sign off - Your merciful\n                leader, Seán."}]}), config=config)',edit:'agent.invoke(Command(resume={"decisions": [{\n    "type": "edit",\n    "edited_action": {"name": "send_email",\n      "args": {"body": "This is the last straw..."}}}]}),\n    config=config)'}},
+{t:'El agente retoma donde quedó',l:'lg',path:{approve:['vault','gate','send'],reject:['vault','gate','claude'],edit:['vault','gate','send']},s:{approve:'Recupera la partida guardada, la barrera sube y send_email corre: devuelve «Email sent».',reject:'Recupera la partida, pero send_email no corre. Claude recibe tu motivo como si fuera el resultado de la herramienta.',edit:'Recupera la partida y ejecuta send_email con tus argumentos.'},tec:'Reanudación desde el checkpoint',nat:'Volver a la partida exactamente donde quedó.',c:{approve:'ToolMessage("Email sent", name="send_email")',reject:'ToolMessage("User rejected the tool call for\n  `send_email` with reason: No please sign off...")',edit:'ToolMessage("Email sent", name="send_email")\n# se envió tu texto, no el de Claude'}},
+{t:'Cierre',l:'cl',path:{approve:['send','agent','claude','user'],reject:['claude','gate'],edit:['send','agent','claude','user']},s:{approve:'Claude confirma: «Leí el correo de John y envié la respuesta». La conversación termina.',reject:'Claude reescribe con la firma pedida y vuelve a pedir send_email. El proceso regresa al paso 7 y espera otra decisión.',edit:'Claude recibe una nota: una persona reemplazó la acción, no la repitas. La conversación termina.'},tec:'Última llamada al modelo o nuevo <code>Interrupt</code>',nat:'Informar el resultado o volver a pedir firma.',c:{approve:'AIMessage("I read John\'s email and sent a reply...")',reject:'# nuevo borrador firmado:\n"...Your merciful leader,\nSeán"   →  otra pausa',edit:'"Note: a human reviewer replaced this tool\ncall before it ran... Do not re-issue..."'}},
+{t:'LangSmith lo registra',l:'ls',path:['agent','smith'],s:'Cada invoke es una traza. La primera termina en la pausa: verás que se pidió send_email pero no se ejecutó. La segunda empieza con tu decisión.',tec:'Trazas en el proyecto <code>foundation-langchain</code>',nat:'La cámara que grabó todo para revisarlo después.',c:'# .env\nLANGSMITH_TRACING=true\nLANGSMITH_PROJECT=foundation-langchain'}];
+let i=0,br='approve',timer=null;
+const v=(x)=>typeof x==='object'&&!Array.isArray(x)?x[br]:x;
+const usedBy={};S.forEach((s,k)=>{const ps=new Set([...(Array.isArray(s.path)?s.path:Object.values(s.path).flat())]);ps.forEach(p=>(usedBy[p]=usedBy[p]||[]).push(k+1))});
+const $=id=>document.getElementById(id);
+$('list').innerHTML=S.map((s,k)=>`<li><button data-i="${k}"><span class="n">${k+1}</span><span class="dot" style="background:${L[s.l].c}"></span><span>${s.t}</span></button></li>`).join('');
+const layers=['code','lc','lg','cl','ls'],ldesc={code:'Donde escribes y ejecutas: preparas el pedido y decides.',lc:'Construye el agente: <code>create_agent</code>, <code>@tool</code> y el middleware de aprobación.',lg:'El motor que pausa y retoma: checkpointer, <code>Interrupt</code>, <code>Command</code> y <code>thread_id</code>.',cl:'El modelo que piensa: decide qué herramienta usar y redacta.',ls:'Observa: guarda cada ejecución como una traza.'};
+$('map').innerHTML=layers.map(k=>`<div class="layer" style="--c:${L[k].c}"><h3>${L[k].n}</h3><p>${ldesc[k]}</p><div class="s">Pasos: ${S.map((s,n)=>s.l===k?n+1:0).filter(Boolean).join(', ')}</div></div>`).join('');
+function panel(){const s=S[i];$('pn').textContent=i+1;$('pt').textContent=s.t;$('hudn').textContent=`Paso ${i+1} de ${S.length}`+(i>=9&&i<=11?` · ${B[br]}`:'');
+$('pl').innerHTML=`<span class="dot" style="background:${L[s.l].c}"></span>${L[s.l].n}`;$('ps').textContent=v(s.s);$('ptec').innerHTML=s.tec;$('pnat').textContent=s.nat;$('pc').textContent=v(s.c);
+$('pw').innerHTML=[...new Set(v(s.path))].map(p=>`<span class="chip"><span class="dot" style="background:${L[ST[p].l].c}"></span>${ST[p].n}</span>`).join('');
+document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));}
+function go(n){i=(n+S.length)%S.length;panel();scene&&scene.route(v(S[i].path),i);}
+$('prev').onclick=()=>{stop();go(i-1)};$('next').onclick=()=>{stop();go(i+1)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i);document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{br=b.dataset.b;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));go(i)});
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='Reproducir todo'}}
+$('play').onclick=()=>{if(timer)return stop();go(0);$('play').textContent='Pausar';timer=setInterval(()=>{if(i===S.length-1)return stop();go(i+1)},4800)};
+let scene=null;
+try{scene=build()}catch(e){$('stage').insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 16px 16px;color:#e8eef6">Tu navegador no pudo mostrar la escena 3D. Los pasos siguen funcionando abajo.</p>')}
+panel();scene&&scene.route(v(S[0].path),0);
+
+function build(){
+const T=THREE,el=$('stage'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(R.domElement);
+const sc=new T.Scene();sc.background=new T.Color('#0b1726');sc.fog=new T.Fog('#0b1726',22,42);
+const cam=new T.PerspectiveCamera(40,1,.1,100),tgt=new T.Vector3(0.6,0.6,-0.8);let yaw=-0.35,pol=0.95,rad=19;
+sc.add(new T.HemisphereLight(0xcfe8ff,0x0b1726,.85));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(6,12,7);sc.add(dl);
+const M=(c,e=0)=>new T.MeshStandardMaterial({color:c,roughness:.5,metalness:.15,emissive:c,emissiveIntensity:e});
+const plat=new T.Mesh(new T.CylinderGeometry(12.5,12.8,.5,72),M('#12233a'));plat.position.y=-.25;sc.add(plat);
+const ring=new T.Mesh(new T.TorusGeometry(12.5,.05,8,96),M('#4fb3e8',.6));ring.rotation.x=Math.PI/2;sc.add(ring);
+const add=(g,m,x=0,y=0,z=0,par)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);(par||sc).add(o);return o};
+const G={},pads={},anim={};
+for(const k in ST){const g=new T.Group();g.position.set(...ST[k].p);sc.add(g);G[k]=g;
+ pads[k]=add(new T.CylinderGeometry(1.25,1.35,.18,40),M(L[ST[k].l].c,.15),0,.09,0,g);
+ add(new T.CircleGeometry(1.1,32),new T.MeshBasicMaterial({color:'#050b14',transparent:true,opacity:.35}),0,.19,0,g).rotation.x=-Math.PI/2;}
+add(new T.CylinderGeometry(.42,.6,1.3,24),M('#cfd8e3'),0,.85,0,G.user);add(new T.SphereGeometry(.38,24,16),M('#f3d2b8'),0,1.85,0,G.user);
+add(new T.BoxGeometry(.9,.05,.6),M('#7a8aa0'),.55,1.1,.2,G.user).rotation.z=-.2;
+const a=G.agent;a.scale.setScalar(1.15);add(new T.BoxGeometry(1.5,1.2,1),M('#4fb3e8',.08),0,1,0,a);add(new T.BoxGeometry(1.15,.85,.9),M('#9fd6f5',.05),0,2.05,0,a);
+anim.eyes=[add(new T.SphereGeometry(.12,12,12),M('#ff7a1a',.9),-.25,2.1,.46,a),add(new T.SphereGeometry(.12,12,12),M('#ff7a1a',.9),.25,2.1,.46,a)];
+add(new T.CylinderGeometry(.04,.04,.45,8),M('#cfd8e3'),0,2.7,0,a);add(new T.SphereGeometry(.12,12,12),M('#ffd166',.7),0,2.95,0,a);
+add(new T.BoxGeometry(.25,.9,.25),M('#2f8fc4'),-.9,1,0,a);add(new T.BoxGeometry(.25,.9,.25),M('#2f8fc4'),.9,1,0,a);add(new T.BoxGeometry(.9,.35,.05),M('#0b1726',.0),0,1.05,.52,a);
+anim.cl=add(new T.IcosahedronGeometry(.95,0),Object.assign(M('#ef8354',.35),{flatShading:true}),0,2.3,0,G.claude);
+const tr=add(new T.TorusGeometry(1.35,.05,8,64),M('#ffb38f',.6),0,2.3,0,G.claude);tr.rotation.x=1.2;anim.clr=tr;
+const env=(g,c)=>{add(new T.BoxGeometry(1.4,.9,.12),M('#eef3f9'),0,1.05,0,g);const f=add(new T.BoxGeometry(1.02,.06,.13),M(c),-.33,1.27,.01,g);f.rotation.z=-.55;const f2=add(new T.BoxGeometry(1.02,.06,.13),M(c),.33,1.27,.01,g);f2.rotation.z=.55;};
+env(G.read,'#4fb3e8');env(G.send,'#4fb3e8');const ar=add(new T.ConeGeometry(.28,.6,16),M('#ff7a1a',.5),1.05,1.05,0,G.send);ar.rotation.z=-Math.PI/2;
+add(new T.BoxGeometry(.3,2.3,.3),M('#9fb0c6'),0,1.15,-1.05,G.gate);add(new T.BoxGeometry(.3,2.3,.3),M('#9fb0c6'),0,1.15,1.05,G.gate);add(new T.BoxGeometry(.32,.22,2.4),M('#4fb3e8',.2),0,2.35,0,G.gate);
+const arm=new T.Group();arm.position.set(0,1.3,-1.05);G.gate.add(arm);add(new T.BoxGeometry(.16,.16,2.1),M('#ff7a1a',.4),0,0,1.05,arm);anim.arm=arm;
+add(new T.CylinderGeometry(1,1,1.7,10),M('#5f7389'),0,1,0,G.vault);const door=add(new T.TorusGeometry(.5,.08,10,32),M('#3ddc97',.6),0,1,1.0,G.vault);anim.door=door;
+add(new T.CylinderGeometry(.3,.55,3.2,16),M('#c9b36a'),0,1.7,0,G.smith);add(new T.SphereGeometry(.38,20,16),M('#ffd166',.8),0,3.45,0,G.smith);
+anim.rings=[0,1].map(n=>{const r=add(new T.TorusGeometry(.9+n*.35,.04,8,48),M('#ffd166',.7),0,2.2+n*.6,0,G.smith);r.rotation.x=Math.PI/2+.3*(n?-1:1);return r});
+const tok=add(new T.SphereGeometry(.3,24,16),M('#ff7a1a',1.2));const pl=new T.PointLight(0xff7a1a,2.2,7);sc.add(pl);
+let curve=null,tube=null,t0=0,cur=[];
+const port=k=>{const p=ST[k].p;return new T.Vector3(p[0],k==='claude'?2.3:k==='smith'?2.4:1.6,p[2])};
+const lbls=$('lbls');const LB={};for(const k in ST){const d=document.createElement('div');d.className='lbl';d.innerHTML=`${ST[k].n}<small>Pasos ${usedBy[k].join(', ')}</small>`;lbls.appendChild(d);LB[k]=d}
+const hi={user:2.6,agent:3.9,claude:3.8,read:2.1,gate:2.9,send:2.1,vault:2.4,smith:4.3};
+function route(path,step){cur=path;const pts=[];path.forEach((k,n)=>{const p=port(k);if(n){const q=pts[pts.length-1],m=q.clone().lerp(p,.5);m.y+=1.4+q.distanceTo(p)*.08;pts.push(m)}pts.push(p)});
+ if(pts.length===1)pts.push(pts[0].clone().add(new T.Vector3(0,.6,0)));
+ curve=new T.CatmullRomCurve3(pts);if(tube){sc.remove(tube);tube.geometry.dispose()}
+ tube=new T.Mesh(new T.TubeGeometry(curve,80,.06,8,false),new T.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.55}));sc.add(tube);t0=performance.now();
+ for(const k in ST){const on=path.includes(k);pads[k].material.emissiveIntensity=on?.75:.12;LB[k].classList.toggle('on',on)}
+ anim.armT=(step>=6&&step<=9)||(step>=10&&br==='reject')?0:-Math.PI/2.2;}
+let W=1,H=1;function size(){W=el.clientWidth;H=el.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;rad=W<520?24:19;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(el);size();
+let drag=null;R.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,yaw];R.domElement.setPointerCapture(e.pointerId)});
+R.domElement.addEventListener('pointermove',e=>{if(drag)yaw=drag[1]-(e.clientX-drag[0])*.008});R.domElement.addEventListener('pointerup',()=>drag=null);
+const vv=new T.Vector3();
+function frame(now){const sw=rm||drag?0:Math.sin(now/4000)*.12,y=yaw+sw;
+ cam.position.set(tgt.x+rad*Math.sin(pol)*Math.sin(y),tgt.y+rad*Math.cos(pol),tgt.z+rad*Math.sin(pol)*Math.cos(y));cam.lookAt(tgt);
+ if(curve){const u=rm?1:Math.min(1,(now-t0)/1800),e=u<.5?2*u*u:1-(-2*u+2)**2/2,p=curve.getPoint(e);tok.position.copy(p);tok.position.y+=rm?0:Math.sin(now/300)*.05*(u===1);pl.position.copy(tok.position)}
+ if(!rm){anim.cl.rotation.y+=.01;anim.cl.rotation.x+=.004;anim.clr.rotation.z+=.008;anim.rings.forEach((r,n)=>r.rotation.z+=n?-.012:.015);anim.door.rotation.z+=.01;
+ const bl=(now%3200)<140?.15:1;anim.eyes.forEach(e=>e.scale.y=bl)}
+ anim.arm.rotation.x+=((anim.armT??0)-anim.arm.rotation.x)*(rm?1:.08);
+ R.render(sc,cam);
+ for(const k in ST){vv.set(ST[k].p[0],hi[k],ST[k].p[2]).project(cam);const d=LB[k];if(vv.z>1){d.hidden=true;continue}d.hidden=false;d.style.left=((vv.x+1)/2*W)+'px';d.style.top=((1-vv.y)/2*H)+'px'}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+return{route};}
+}
+</script>
+</body>
+</html>
