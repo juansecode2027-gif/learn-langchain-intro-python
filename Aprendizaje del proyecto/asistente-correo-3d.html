@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de correo en 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, one student, technical but calm
+   IDEA a night control room: each request travels with arrows between labelled stations, every station colour-coded by the lesson it comes from
+   PICTURE 3D platform with person, agent robot, Claude, three middleware portals, three tools, context card, state notebook, memory vault, LangSmith tower
+   COLOUR night #0b1726 scene; lessons: Módulo 1 blue #8ec5ff, 2.2 mint #3ddc97, 3.3 orange #ff9f6e, 3.4 violet #b28dff, LangSmith #ffd166; token #ff7a1a
+   TYPE Outfit 600 + Inter, JetBrains Mono for code
+   LAYOUT laptop: scene 60% left, step panel right; below phases list, lesson map, middleware cards; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#10223a,#e8eef6);--mute:light-dark(#4a5b72,#9fb0c6);--line:light-dark(#dbe3ee,#22324a);--card:light-dark(#f4f7fb,#111c2e);--org:#ff7a1a;--sky:#4fb3e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,46px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:600 26px/1.15 Outfit,sans-serif;letter-spacing:-.01em;margin:0 0 14px}
+h3{font:600 20px/1.2 Outfit,sans-serif;margin:0}
+.lead{color:var(--mute);max-width:72ch;margin:0}
+.main{display:grid;gap:20px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin-top:22px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#0b1726;min-height:560px;touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);background:rgba(11,23,38,.85);color:#e8eef6;border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--c);border-radius:7px;padding:2px 8px;font:500 12.5px/1.3 Inter,sans-serif;white-space:nowrap;opacity:.72;transition:opacity .2s,border-color .2s}
+.lbl.on{opacity:1;border-color:var(--org);border-left-color:var(--c);box-shadow:0 0 0 1px var(--org)}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;flex-wrap:wrap}
+.badge{background:var(--org);color:#1a0b00;font:600 15px Outfit,sans-serif;border-radius:999px;padding:4px 12px}
+.hint{color:#9fb0c6;font-size:13px;background:rgba(11,23,38,.75);border-radius:8px;padding:4px 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:flex-end;gap:14px}
+.num{font:600 56px/1 Outfit,sans-serif;color:var(--org);letter-spacing:-.03em}
+.phase{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.mw{background:color-mix(in srgb,#b28dff 22%,transparent);border-color:#b28dff}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.sync{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.sync b{color:var(--mute);font-weight:600}
+pre{margin:0;background:#0b1726;color:#dce7f5;border-radius:10px;padding:12px;font:13px/1.5 'JetBrains Mono',monospace;overflow-x:auto}
+.small{font-size:14px;color:var(--mute)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sky)}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.pri{background:var(--org);border-color:var(--org);color:#1a0b00}
+.prog{flex:1 1 200px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--org);transition:width .3s}
+.phases{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.ph{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.ph h3{margin-bottom:8px}
+.ph ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ph button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:6px 10px;min-height:40px;background:var(--bg)}
+.ph button[aria-current=true]{border-color:var(--org);box-shadow:inset 0 0 0 1px var(--org)}
+.ph .n{font:600 18px Outfit,sans-serif;color:var(--org);min-width:1.6em}
+.map{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.layer{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:14px;background:var(--card)}
+.layer p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.layer .s{margin-top:8px;font-size:14px;font-weight:600}
+code{font-family:'JetBrains Mono',monospace;font-size:13px}
+.mwg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.mwc{border:1px solid #b28dff;border-radius:12px;padding:14px;background:color-mix(in srgb,#b28dff 8%,var(--card))}
+.mwc p{margin:6px 0 0;font-size:15px}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{min-height:400px}}
+@media(prefers-reduced-motion:reduce){.lbl,.prog i{transition:none}}
+.story{display:grid;gap:22px;max-width:920px}
+.story .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.story h3{margin:0 0 10px}
+.story p{margin:0}
+.story ol.prob{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.story ol.nar{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.story ol.nar li{display:grid;gap:6px;border-left:3px solid var(--org);padding-left:14px}
+.story .go{justify-self:start;min-height:36px;padding:0 12px;font-size:14px;border-color:var(--org)}
+.story .tb{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 10px}
+.story .tb th,.story .tb td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+</style>
+
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<section class="band"><div class="in">
+  <h1>El asistente de correo, de punta a punta</h1>
+  <p class="lead">Notebook 3.5: el agente pide tu contraseña, lee la bandeja y solo envía una respuesta si la apruebas. Cada estación tiene el color de la lección de donde viene; las flechas muestran hacia dónde viaja la información.</p>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="lbls" id="lbls"></div>
+      <div class="hud"><span class="badge" id="hudn"></span><span class="hint">Arrastra para girar</span></div>
+    </div>
+    <aside class="panel" aria-live="polite">
+      <div class="top"><span class="num" id="pn"></span><div><div class="phase" id="pph"></div><h3 id="pt"></h3></div></div>
+      <div class="chips" id="pchips"></div>
+      <p id="ps" style="margin:0"></p>
+      <div class="sync"><b>Técnico</b><span id="ptec"></span><b>Natural</b><span id="pnat"></span></div>
+      <pre id="pc"></pre>
+      <div class="small" id="pcas"></div>
+    </aside>
+  </div>
+
+  <div class="ctrl">
+    <button id="prev">◀ Anterior</button>
+    <button id="next" class="pri">Siguiente ▶</button>
+    <button id="play">Reproducir todo</button>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Los 20 pasos, en cuatro etapas</h2>
+  <div class="phases" id="phases"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Los tres middleware: los controles que hay en medio</h2>
+  <div class="mwg">
+    <div class="mwc"><h3>Herramientas dinámicas</h3><p><code>@wrap_model_call dynamic_tool_call</code>. Antes de cada llamada a Claude mira la libreta: sin sesión, solo deja <code>authenticate</code>; con sesión, las tres herramientas.</p><p class="small">Lección 3.4 · Pasos 4, 8 y 11</p></div>
+    <div class="mwc"><h3>Instrucciones dinámicas</h3><p><code>@dynamic_prompt</code>. Cambia las instrucciones: «autentica usuarios» antes, «revisa la bandeja y envía correos» después.</p><p class="small">Lección 3.4 · Pasos 5, 8 y 11</p></div>
+    <div class="mwc"><h3>Aprobación humana</h3><p><code>HumanInTheLoopMiddleware</code>. Detiene <code>send_email</code> hasta que decidas. Leer y autenticar no piden permiso.</p><p class="small">Lección 3.3 · Pasos 6, 16 y 18</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>De qué lección viene cada pieza</h2>
+  <div class="map" id="map"></div>
+  <p class="note">Basado en <code>3.5_email_agent.ipynb</code> ejecutado con <code>claude-haiku-5-5</code>. Correo, contraseña y envío son de ejemplo: en un sistema real la contraseña nunca va en el código ni se le envía al modelo.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>El relato, paso a paso</h2>
+  <div class="story" id="story">
+    <div class="box"><h3>Qué resuelve esta lección</h3><p>Cómo construir un asistente que puedan usar personas reales de forma segura. Es el proyecto final del módulo 3 (agente listo para producción) y junta todo en un caso concreto: un asistente que gestiona tu correo.</p><p style="margin-top:10px"><b>El problema, en simple:</b> Un asistente de correo útil tiene acceso a algo privado (tus mensajes) y puede hacer algo irreversible (enviar). No basta con que funcione: tiene que ser seguro.</p><div class="scroll"><table class="tb" style="margin-top:10px"><tr><th>Riesgo</th><th>Qué podría pasar</th></tr><tr><td>¿Con quién hablo?</td><td>Que cualquiera lea los correos de Julie</td></tr><tr><td>¿Qué puede hacer?</td><td>Que tenga acceso a todo desde el primer mensaje</td></tr><tr><td>¿Qué sale de aquí?</td><td>Que envíe algo equivocado sin que nadie lo revise</td></tr></table></div><p><b>Cómo lo resuelve:</b></p><div class="scroll"><table class="tb"><tr><th>Riesgo</th><th>Solución</th><th>Lección</th></tr><tr><td>¿Con quién hablo?</td><td>Identificación: compara con una ficha y lo anota en la libreta</td><td>2.2 · Contexto y estado</td></tr><tr><td>¿Qué puede hacer?</td><td>Permisos que cambian: sin sesión, solo identificarse; con sesión, leer y enviar</td><td>3.4 · Agente dinámico</td></tr><tr><td>¿Qué sale de aquí?</td><td>Aprobación humana: se detiene antes de enviar</td><td>3.3 · Aprobación humana</td></tr><tr><td>No repetir todo</td><td>Memoria: recuerda la sesión en la misma conversación</td><td>Módulo 1 · Memoria</td></tr></table></div><p><b>La idea de fondo:</b> Hasta ahora cada pieza se aprendió por separado. La 3.5 muestra que un agente real necesita varias a la vez: identificar, dar permisos según quién es, actuar y pedir permiso antes de lo irreversible. Es el mismo patrón de un asistente bancario: verificar al cliente, mostrar solo lo que puede ver y confirmar antes de transferir dinero.</p><pre style="margin:10px 0">Identificar → Dar permisos según quién es → Actuar → Pedir permiso antes de lo irreversible</pre><p><b>Lo que no resuelve (porque es un ejercicio):</b></p><ul style="margin:6px 0 10px;padding-left:1.2em"><li>La contraseña está escrita en el código y se le envía al modelo. En un sistema real se verifica fuera del agente, por ejemplo con el inicio de sesión de la aplicación.</li><li>La bandeja y el envío son simulados: no hay un correo real conectado.</li><li>La memoria se pierde al reiniciar (InMemorySaver); en producción se guarda en una base de datos.</li></ul><p><b>En una frase:</b> Pasar de un agente que funciona a uno en el que se puede confiar.</p></div>
+    <div class="box"><h3>El problema</h3><ol class="prob"><li>Cualquiera podría pedirle los correos de Julie: el asistente debe saber con quién habla.</li><li>Debe comportarse distinto antes y después de que ella se identifique: primero solo pedir credenciales, después ayudar con el correo.</li><li>Enviar un correo no tiene vuelta atrás: Julie quiere revisar cada respuesta antes de que salga.</li></ol></div>
+    <div class="box"><h3>Lo que vamos a hacer</h3><p>Construir un asistente que pide identificación, cambia su comportamiento al verificarla y nunca envía nada sin permiso. Usa herramientas y memoria (módulo 1), contexto y estado (2.2), aprobación humana (3.3) y agente dinámico (3.4).</p></div>
+    <div><h3>Primera parte: preparar el escenario</h3><ol class="nar">
+      <li><button class="go" data-i="0">📍 Paso 1 · Contexto · ficha</button><p>Antes de abrir la puerta dejamos en recepción una ficha con los datos de la verdadera Julie: su correo y su contraseña. Esa ficha no se modifica; solo se consulta.</p></li>
+      <li><button class="go" data-i="1">📍 Paso 2 · Estado · libreta</button><p>Al lado ponemos una libreta en blanco con una sola pregunta: ¿ya se identificó? La luz está en rojo porque todavía nadie lo ha hecho.</p></li>
+      <li><button class="go" data-i="2">📍 Paso 3 · authenticate, check_inbox y send_email</button><p>Le damos tres herramientas: un candado para verificar la identidad, una bandeja para leer y un sobre para enviar. El candado es especial: consulta la ficha y, si todo coincide, escribe en la libreta.</p></li>
+      <li><button class="go" data-i="3">📍 Paso 4 · MW · herramientas</button><p>Ponemos un portero. Antes de que el asistente piense, mira la libreta: sin identificación le entrega solo el candado; con identificación, las tres herramientas.</p></li>
+      <li><button class="go" data-i="4">📍 Paso 5 · MW · instrucciones</button><p>Un segundo portero cambia el guion. Sin identificación: «tu trabajo es verificar usuarios». Con identificación: «revisa la bandeja y ayuda con los correos».</p></li>
+      <li><button class="go" data-i="5">📍 Paso 6 · Agente</button><p>Armamos al asistente con todo: Claude como cerebro, las herramientas, la ficha, la libreta, una bóveda para guardar la conversación y un guardia en la salida de correos. La regla del guardia: ningún correo sale sin la firma de Julie.</p></li>
+    </ol></div>
+    <div><h3>Segunda parte: Julie inicia sesión y lee su correo</h3><ol class="nar">
+      <li><button class="go" data-i="6">📍 Paso 7 · Tú (Julie) → Agente</button><p>Julie escribe «julie@example.com, password123». La conversación recibe el expediente número 1.</p></li>
+      <li><button class="go" data-i="7">📍 Paso 8 · Agente → libreta → porteros</button><p>Antes de pensar, el asistente pasa por los porteros. La libreta está en rojo: le entregan solo el candado y el guion de verificar.</p></li>
+      <li><button class="go" data-i="8">📍 Paso 9 · MW · instrucciones → Claude</button><p>Claude solo tiene una opción y decide verificar a la persona con lo que escribió.</p></li>
+      <li><button class="go" data-i="9">📍 Paso 10 · Claude → authenticate → ficha → libreta</button><p>El candado compara lo escrito con la ficha. Coinciden, así que anota en la libreta que Julie se identificó. La luz pasa a verde.</p></li>
+      <li><button class="go" data-i="10">📍 Paso 11 · Libreta → porteros → Claude</button><p>El asistente vuelve a pensar y pasa otra vez por los porteros. Ahora la libreta está en verde: recibe las tres herramientas y el guion de revisar la bandeja. Este es el momento dinámico: el mismo asistente cambió lo que puede hacer.</p></li>
+      <li><button class="go" data-i="11">📍 Paso 12 · Claude → check_inbox → Claude</button><p>Claude abre la bandeja. Leer no es peligroso, así que el guardia no interviene. Encuentra un correo de Jane invitando a un café.</p></li>
+      <li><button class="go" data-i="12">📍 Paso 13 · Claude → Agente → Tú</button><p>El asistente le cuenta a Julie qué llegó y le pregunta qué responder. Termina la primera ejecución.</p></li>
+    </ol></div>
+    <div><h3>Tercera parte: responder con permiso</h3><ol class="nar">
+      <li><button class="go" data-i="13">📍 Paso 14 · Tú → Agente → bóveda</button><p>Julie responde «cualquier borrador sirve, no me preguntes más» en el mismo expediente 1. El asistente abre la bóveda y recuerda todo, así que no pide la contraseña otra vez.</p></li>
+      <li><button class="go" data-i="14">📍 Paso 15 · Agente → Claude</button><p>Claude redacta la respuesta a Jane y pide usar el sobre para enviarla.</p></li>
+      <li><button class="go" data-i="15">📍 Paso 16 · Claude → MW · aprobación → bóveda</button><p>El guardia baja la barrera: es un envío y necesita firma. Para no perder nada, se guarda la partida en la bóveda.</p></li>
+      <li><button class="go" data-i="16">📍 Paso 17 · Bóveda → Tú</button><p>El borrador llega al escritorio de Julie y todavía no ha salido. Por eso la casilla 11 del notebook aparece vacía: el asistente está esperando.</p></li>
+      <li><button class="go" data-i="17">📍 Paso 18 · Tú → Agente → bóveda → guardia → send_email</button><p>Julie lo lee y aprueba. Con el mismo expediente, el asistente recupera la partida donde quedó, el guardia sube la barrera y el sobre sale.</p></li>
+      <li><button class="go" data-i="18">📍 Paso 19 · send_email → Claude → Agente → Tú</button><p>Claude confirma que le respondió a Jane y que, como pidió Julie, no volvió a revisar la bandeja.</p></li>
+    </ol></div>
+    <div><h3>Cuarta parte: revisar lo que pasó</h3><ol class="nar">
+      <li><button class="go" data-i="19">📍 Paso 20 · Agente → LangSmith</button><p>Todo quedó grabado en LangSmith: el inicio de sesión y la lectura, el pedido que terminó en pausa y la aprobación. Así se revisa qué hizo cada pieza, cuánto tardó y cuánto costó.</p></li>
+    </ol></div>
+    <div class="box"><h3>Lo que nos llevamos</h3><div class="scroll"><table class="tb"><tr><th>Riesgo</th><th>Cómo se resolvió</th><th>Pasos</th></tr><tr><td>Que cualquiera pida los correos</td><td>Candado, ficha y libreta</td><td>1, 2, 3 y 10</td></tr><tr><td>Comportarse igual siempre</td><td>Dos porteros que leen la libreta</td><td>4, 5, 8 y 11</td></tr><tr><td>Enviar sin revisar</td><td>Guardia y bóveda para pausar y retomar</td><td>6, 16, 17 y 18</td></tr></table></div><p><b>En una frase:</b> El asistente verifica quién eres, se adapta a lo que puedes hacer y te pide permiso antes de actuar.</p></div>
+  </div>
+</div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const LES={m1:{n:'Módulo 1 · Herramientas y memoria',c:'#8ec5ff',d:'Herramientas con <code>@tool</code> (1.2) y memoria con <code>checkpointer</code> y <code>thread_id</code> (1.3).'},l22:{n:'Lección 2.2 · Contexto y estado',c:'#3ddc97',d:'La ficha fija del usuario (<code>context</code>) y la libreta que cambia (<code>state</code>).'},l33:{n:'Lección 3.3 · Aprobación humana',c:'#ff9f6e',d:'Pausar, guardar la partida y retomar con tu decisión.'},l34:{n:'Lección 3.4 · Agente dinámico',c:'#b28dff',d:'Middleware que cambia herramientas e instrucciones según la situación.'},ls:{n:'LangSmith · Trazas',c:'#ffd166',d:'Cada ejecución queda registrada para revisarla.'}};
+const ST={user:{n:'Tú (Julie)',c:'#e8eef6',p:[-8,0,4.2],h:2.6},agent:{n:'Agente',c:'#4fb3e8',p:[-2.4,0,1.6],h:3.9},claude:{n:'Claude',c:'#ef8354',p:[-2.4,0,-5],h:3.9},
+mwt:{n:'MW · herramientas',c:'#b28dff',p:[-5.2,0,-1.8],h:3},mwp:{n:'MW · instrucciones',c:'#b28dff',p:[0.4,0,-1.8],h:3},
+ctx:{n:'Contexto · ficha',c:'#3ddc97',p:[-8.6,0,-1.2],h:2.6},state:{n:'Estado · libreta',c:'#3ddc97',p:[-8,0,-5.4],h:2.3},mem:{n:'Memoria · checkpointer',c:'#8ec5ff',p:[1.6,0,-7.4],h:2.5},
+auth:{n:'authenticate',c:'#8ec5ff',p:[3.6,0,4.4],h:2.3},inbox:{n:'check_inbox',c:'#8ec5ff',p:[6.6,0,1.4],h:2},hitl:{n:'MW · aprobación',c:'#ff9f6e',p:[5.2,0,-2.6],h:3},send:{n:'send_email',c:'#8ec5ff',p:[8.8,0,-3.6],h:2},smith:{n:'LangSmith',c:'#ffd166',p:[7.6,0,-8],h:4.4}};
+const PH=['Preparar','Ejecución 1 · iniciar sesión y leer','Ejecución 2 · responder con permiso','Observar'];
+const S=[
+{ph:0,t:'La ficha del usuario',les:['l22'],cas:'Casilla 3',path:['ctx'],s:'Se guarda quién es el usuario correcto: su correo y su contraseña. Esta ficha no cambia mientras el agente trabaja.',tec:'<code>context_schema</code> (contexto de ejecución)',nat:'La credencial que se entrega al entrar.',c:'@dataclass\nclass EmailContext:\n    email_address: str = "julie@example.com"\n    password: str = "password123"'},
+{ph:0,t:'La libreta del agente',les:['l22'],cas:'Casilla 4',path:['state'],s:'Se agrega una casilla a la libreta: ¿ya inició sesión? Empieza vacía y el agente la va llenando.',tec:'<code>state_schema</code> con <code>authenticated</code>',nat:'Una libreta donde se anota lo que va pasando.',c:'class AuthenticatedState(AgentState):\n    authenticated: bool'},
+{ph:0,t:'Las tres herramientas',les:['m1','l22'],cas:'Casilla 5',path:['auth','inbox','send'],s:'check_inbox lee la bandeja y send_email envía (simulado). authenticate es especial: lee la ficha (contexto) y escribe en la libreta (estado) si iniciaste sesión. Esa anotación es la que después activa al agente dinámico.',tec:'Funciones con <code>@tool</code>; <code>authenticate</code> usa <code>runtime.context</code> y devuelve <code>Command(update=...)</code>',nat:'Las manos del agente: abrir la puerta, leer y enviar.',c:'@tool\ndef authenticate(email, password, runtime):\n    if email == runtime.context.email_address ...\n        return Command(update={"authenticated": True, ...})'},
+{ph:0,t:'Middleware de herramientas',les:['l34'],mw:1,cas:'Casilla 6',path:['mwt'],s:'Un control que, antes de cada llamada a Claude, decide qué herramientas puede ver según la libreta.',tec:'<code>@wrap_model_call</code> + <code>request.override(tools=...)</code>',nat:'Un portero que reparte llaves según si ya te identificaste.',c:'if authenticated:\n    tools = [authenticate, check_inbox, send_email]\nelse:\n    tools = [authenticate]\nrequest = request.override(tools=tools)'},
+{ph:0,t:'Middleware de instrucciones',les:['l34'],mw:1,cas:'Casilla 8',path:['mwp'],s:'Otro control que cambia las instrucciones de Claude según si ya inició sesión.',tec:'<code>@dynamic_prompt</code>',nat:'Darle un guion distinto según la situación.',c:'if authenticated:\n    return "...check the inbox and send emails.\n            Your first step ... is to check the inbox."\nreturn "You are a helpful assistant that can\n        authenticate users."'},
+{ph:0,t:'Se arma el agente',les:['m1','l33'],mw:1,cas:'Casilla 9',path:['agent'],s:'Se une todo: Claude, las herramientas, la ficha, la libreta, la memoria y los tres middleware. La regla: send_email necesita permiso.',tec:'<code>create_agent</code> con <code>checkpointer</code> y <code>HumanInTheLoopMiddleware</code>',nat:'Contratar al asistente con sus reglas y su archivo.',c:'agent = create_agent("claude-haiku-5-5",\n    tools=[authenticate, check_inbox, send_email],\n    checkpointer=InMemorySaver(),\n    state_schema=AuthenticatedState,\n    context_schema=EmailContext,\n    middleware=[dynamic_tool_call, dynamic_prompt,\n        HumanInTheLoopMiddleware(interrupt_on={\n            "send_email": True, ...})])'},
+{ph:1,t:'Escribes correo y contraseña',les:['m1'],cas:'Casilla 10',path:['user','agent'],s:'Envías «julie@example.com, password123» en la conversación número 1.',tec:'<code>agent.invoke</code> con <code>thread_id="1"</code> y <code>context</code>',nat:'Presentarte en la recepción con un número de expediente.',c:'agent.invoke(\n    {"messages": [HumanMessage("julie@example.com, password123")]},\n    context=EmailContext(),\n    config={"configurable": {"thread_id": "1"}})'},
+{ph:1,t:'Los controles preparan la llamada',les:['l34','l22'],mw:1,cas:'Automático',path:['agent','state','mwt','mwp'],s:'La libreta dice «sin sesión». Los dos middleware dejan solo authenticate y la instrucción «autentica usuarios».',tec:'Middleware leyendo <code>request.state</code>',nat:'El portero revisa tu pase y te da una sola llave.',c:'authenticated = request.state.get("authenticated")\n# None → tools = [authenticate]'},
+{ph:1,t:'Claude decide autenticar',les:[],cas:'Automático',path:['mwp','claude'],s:'Con una sola herramienta disponible, Claude pide usar authenticate con el correo y la contraseña que escribiste.',tec:'Llamada al modelo con <em>tool call</em>',nat:'El asistente pide verificar tu identidad.',c:'tool_calls=[{"name": "authenticate",\n  "args": {"email": "julie@example.com",\n           "password": "password123"}}]'},
+{ph:1,t:'Se verifica y se anota en la libreta',les:['l22','m1'],cas:'Automático',path:['claude','auth','ctx','state'],s:'authenticate compara con la ficha. Coinciden, así que escribe en la libreta: authenticated = True.',tec:'<code>runtime.context</code> + <code>Command(update=...)</code>',nat:'Comparar con la credencial y marcar «verificado».',c:'Command(update={"authenticated": True,\n  "messages": [ToolMessage("Successfully authenticated")]})'},
+{ph:1,t:'Los controles cambian',les:['l34','l22'],mw:1,cas:'Automático',path:['state','mwt','mwp','claude'],s:'Ahora la libreta dice «con sesión»: Claude recibe las tres herramientas y la instrucción de revisar la bandeja.',tec:'Herramientas e instrucciones dinámicas en la segunda llamada',nat:'Ya identificado, te dan todas las llaves y otro guion.',c:'# authenticated = True\ntools = [authenticate, check_inbox, send_email]\nprompt = authenticated_prompt'},
+{ph:1,t:'Se lee la bandeja sin pedir permiso',les:['m1'],cas:'Automático',path:['claude','inbox','claude'],s:'Claude usa check_inbox. Leer no necesita aprobación, así que corre directo y devuelve el correo de Jane.',tec:'<code>interrupt_on={"check_inbox": False}</code>',nat:'Revisar el buzón no es peligroso.',c:'"Hi Julie, I\'m going to be in town next week\n and was wondering if we could grab a coffee?\n - best, Jane (jane@example.com)"'},
+{ph:1,t:'Te muestra el mensaje',les:[],cas:'Casilla 10',path:['claude','agent','user'],s:'Claude te resume el correo de Jane y pregunta qué responder. Termina la primera ejecución.',tec:'Respuesta final sin <em>tool calls</em>',nat:'El asistente te cuenta qué llegó.',c:'"You\'re signed in, and your inbox has one\n new message: From: Jane ..."'},
+{ph:2,t:'Pides responder; recuerda todo',les:['m1'],cas:'Casilla 11',path:['user','agent','mem','agent'],s:'Escribes «cualquier borrador sirve, no preguntes más» en la misma conversación 1. La memoria trae todo lo anterior: sigue con sesión.',tec:'Mismo <code>thread_id</code> + <code>InMemorySaver</code>',nat:'Continuar el mismo expediente, sin volver a identificarte.',c:'agent.invoke(\n    {"messages": [HumanMessage("any draft is fine.\n                  don\'t check back.")]},\n    context=EmailContext(), config=config)'},
+{ph:2,t:'Claude redacta y pide enviar',les:[],cas:'Automático',path:['agent','claude'],s:'Claude escribe la respuesta a Jane y pide usar send_email con destinatario, asunto y texto.',tec:'<em>Tool call</em> a <code>send_email</code>',nat:'El asistente prepara la carta.',c:'tool_calls=[{"name": "send_email", "args": {\n  "to": "jane@example.com",\n  "subject": "Re: Coffee next week",\n  "body": "Hi Jane, ..."}}]'},
+{ph:2,t:'El control detiene el envío',les:['l33','m1'],mw:1,cas:'Automático',path:['claude','hitl','mem'],s:'La regla de send_email es True: el middleware lo detiene y la memoria guarda dónde quedó.',tec:'<code>HumanInTheLoopMiddleware</code> → <code>Interrupt</code> + checkpoint',nat:'El guardia frena la carta y se guarda la partida.',c:'interrupt_on={"send_email": True}'},
+{ph:2,t:'Ves el borrador',les:['l33'],cas:'Casilla 12',path:['mem','user'],s:'La ejecución termina con __interrupt__. Lees el borrador antes de decidir. Por eso la casilla 11 sale vacía.',tec:'<code>response["__interrupt__"]</code>',nat:'La carta queda en tu escritorio para revisarla.',c:'response["__interrupt__"][0].value\n  ["action_requests"][0]["args"]["body"]'},
+{ph:2,t:'Apruebas; se envía',les:['l33','m1'],mw:1,cas:'Casilla 13',path:['user','agent','mem','hitl','send'],s:'Respondes approve con el mismo thread_id. El agente recupera la partida, el control deja pasar y send_email se ejecuta.',tec:'<code>Command(resume={"decisions": [{"type": "approve"}]})</code>',nat:'Firmas y la carta sale.',c:'agent.invoke(Command(resume={"decisions":\n    [{"type": "approve"}]}), config=config)'},
+{ph:2,t:'Claude confirma',les:[],cas:'Casilla 13',path:['send','claude','agent','user'],s:'Claude te dice que envió la respuesta a Jane y que no revisó la bandeja otra vez, como pediste.',tec:'Respuesta final (<code>end_turn</code>)',nat:'El asistente informa que la carta salió.',c:'"I sent Jane a reply saying you\'d love to get\n coffee ... As you asked, I didn\'t check the\n inbox again."'},
+{ph:3,t:'LangSmith lo registra',les:['ls'],cas:'Casillas 10, 11 y 13',path:['agent','smith'],s:'Cada invoke es una traza: iniciar sesión y leer, pedir la respuesta (termina en pausa) y aprobar.',tec:'Trazas en <code>foundation-langchain</code>',nat:'La cámara que grabó todo para revisarlo.',c:'# .env\nLANGSMITH_TRACING=true\nLANGSMITH_PROJECT=foundation-langchain'}];
+let i=0,timer=null;const $=id=>document.getElementById(id);
+const lesChip=k=>`<span class="chip"><span class="dot" style="background:${LES[k].c}"></span>${LES[k].n}</span>`;
+$('phases').innerHTML=PH.map((p,n)=>`<div class="ph"><h3>${p}</h3><ol>${S.map((s,k)=>s.ph===n?`<li><button data-i="${k}"><span class="n">${k+1}</span><span>${s.t}${s.mw?' · <b style="color:#b28dff">MW</b>':''}</span></button></li>`:'').join('')}</ol></div>`).join('');
+$('map').innerHTML=Object.keys(LES).map(k=>`<div class="layer" style="--c:${LES[k].c}"><h3>${LES[k].n}</h3><p>${LES[k].d}</p><div class="s">Pasos: ${S.map((s,n)=>s.les.includes(k)?n+1:0).filter(Boolean).join(', ')}</div></div>`).join('');
+function panel(){const s=S[i];$('pn').textContent=i+1;$('pph').textContent=PH[s.ph];$('pt').textContent=s.t;$('hudn').textContent=`Paso ${i+1} de ${S.length}`;
+$('pchips').innerHTML=(s.mw?'<span class="chip mw">Middleware</span>':'')+s.les.map(lesChip).join('')+(s.les.length?'':'<span class="chip"><span class="dot" style="background:#ef8354"></span>Claude decide</span>');
+$('ps').textContent=s.s;$('ptec').innerHTML=s.tec;$('pnat').textContent=s.nat;$('pc').textContent=s.c;
+$('pcas').textContent=`En el notebook: ${s.cas} · Estaciones: ${[...new Set(s.path)].map(p=>ST[p].n).join(' → ')}`;
+$('bar').style.width=((i+1)/S.length*100)+'%';
+document.querySelectorAll('.ph button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));}
+function go(n){i=(n+S.length)%S.length;panel();scene&&scene.route(S[i].path,i)}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='Reproducir todo'}}
+$('prev').onclick=()=>{stop();go(i-1)};$('next').onclick=()=>{stop();go(i+1)};
+$('phases').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i);$('stage').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+$('play').onclick=()=>{if(timer)return stop();go(0);$('play').textContent='Pausar';timer=setInterval(()=>{if(i===S.length-1)return stop();go(i+1)},5200)};
+$('story').onclick=e=>{const b=e.target.closest('.go');if(b){stop();go(+b.dataset.i);$('stage').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+let scene=null;
+try{scene=build()}catch(e){$('stage').insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 16px 16px;color:#e8eef6">Tu navegador no pudo mostrar la escena 3D. Los pasos siguen funcionando abajo.</p>')}
+panel();scene&&scene.route(S[0].path,0);
+
+function build(){
+const T=THREE,el=$('stage'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(R.domElement);
+const sc=new T.Scene();sc.background=new T.Color('#0b1726');sc.fog=new T.Fog('#0b1726',26,48);
+const cam=new T.PerspectiveCamera(40,1,.1,120),tgt=new T.Vector3(0,0.4,-1.6);let yaw=-.3,pol=.9,rad=22;
+sc.add(new T.HemisphereLight(0xcfe8ff,0x0b1726,.85));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(6,14,8);sc.add(dl);
+const M=(c,e=0)=>new T.MeshStandardMaterial({color:c,roughness:.5,metalness:.15,emissive:c,emissiveIntensity:e});
+const add=(g,m,x=0,y=0,z=0,par)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);(par||sc).add(o);return o};
+add(new T.CylinderGeometry(13.6,13.9,.5,80),M('#12233a'),0,-.25,-1.6);
+const ring=add(new T.TorusGeometry(13.6,.05,8,100),M('#4fb3e8',.6),0,0,-1.6);ring.rotation.x=Math.PI/2;
+const G={},pads={},A={};
+for(const k in ST){const g=new T.Group();g.position.set(...ST[k].p);sc.add(g);G[k]=g;
+ pads[k]=add(new T.CylinderGeometry(1.15,1.25,.16,40),M(ST[k].c,.12),0,.08,0,g);}
+// person
+add(new T.CylinderGeometry(.42,.6,1.3,24),M('#cfd8e3'),0,.85,0,G.user);add(new T.SphereGeometry(.38,24,16),M('#f3d2b8'),0,1.85,0,G.user);
+// agent robot
+const a=G.agent;a.scale.setScalar(1.15);add(new T.BoxGeometry(1.5,1.2,1),M('#4fb3e8',.08),0,1,0,a);add(new T.BoxGeometry(1.15,.85,.9),M('#9fd6f5',.05),0,2.05,0,a);
+A.eyes=[add(new T.SphereGeometry(.12,12,12),M('#ff7a1a',.9),-.25,2.1,.46,a),add(new T.SphereGeometry(.12,12,12),M('#ff7a1a',.9),.25,2.1,.46,a)];
+add(new T.CylinderGeometry(.04,.04,.45,8),M('#cfd8e3'),0,2.7,0,a);add(new T.SphereGeometry(.12,12,12),M('#ffd166',.7),0,2.95,0,a);
+add(new T.BoxGeometry(.25,.9,.25),M('#2f8fc4'),-.9,1,0,a);add(new T.BoxGeometry(.25,.9,.25),M('#2f8fc4'),.9,1,0,a);
+// claude
+A.cl=add(new T.IcosahedronGeometry(1,0),Object.assign(M('#ef8354',.35),{flatShading:true}),0,2.4,0,G.claude);
+A.clr=add(new T.TorusGeometry(1.4,.05,8,64),M('#ffb38f',.6),0,2.4,0,G.claude);A.clr.rotation.x=1.2;
+// middleware portals (violet rings standing)
+const portal=(g,deco)=>{const r=add(new T.TorusGeometry(.95,.12,12,48),M('#b28dff',.5),0,1.3,0,g);add(new T.CylinderGeometry(.12,.12,.4,8),M('#8b6fd6'),0,.3,0,g);deco(g);return r};
+A.mwt=portal(G.mwt,g=>{[-.35,0,.35].forEach((x,n)=>add(new T.BoxGeometry(.24,.24,.24),M(n?'#8ec5ff':'#ffd166',.4),x,1.3,0,g))});
+A.mwp=portal(G.mwp,g=>{const s=add(new T.CylinderGeometry(.16,.16,1,16),M('#eef3f9'),0,1.3,0,g);s.rotation.z=Math.PI/2});
+// context card
+const cd=add(new T.BoxGeometry(1.5,1,.08),M('#3ddc97',.15),0,1.1,0,G.ctx);cd.rotation.y=.4;add(new T.SphereGeometry(.16,12,12),M('#0b1726'),-.35,1.2,.08,G.ctx);
+// state notebook with checkbox
+add(new T.BoxGeometry(1.3,.22,1),M('#2bb07a'),0,.45,0,G.state);add(new T.BoxGeometry(1.2,.06,.9),M('#eef3f9'),0,.6,0,G.state);
+A.chk=add(new T.SphereGeometry(.22,16,16),M('#ff5a5a',.8),0,1.05,0,G.state);
+// memory vault
+add(new T.CylinderGeometry(1,1,1.7,10),M('#4d6e93'),0,1,0,G.mem);A.door=add(new T.TorusGeometry(.5,.08,10,32),M('#8ec5ff',.6),0,1,1.0,G.mem);
+// authenticate padlock
+add(new T.BoxGeometry(.9,.75,.4),M('#8ec5ff',.1),0,.85,0,G.auth);const sh=add(new T.TorusGeometry(.32,.08,10,24,Math.PI),M('#cfd8e3'),0,1.22,0,G.auth);
+// inbox tray
+add(new T.BoxGeometry(1.4,.12,1),M('#5f87b3'),0,.3,0,G.inbox);[[0,.5,.5,1.4,.4,.08],[0,.5,-.5,1.4,.4,.08],[.7,.5,0,.08,.4,1],[-.7,.5,0,.08,.4,1]].forEach(b=>add(new T.BoxGeometry(b[3],b[4],b[5]),M('#5f87b3'),b[0],b[1],b[2],G.inbox));
+add(new T.BoxGeometry(1,.06,.7),M('#eef3f9'),0,.55,0,G.inbox);
+// send envelope
+add(new T.BoxGeometry(1.3,.85,.12),M('#eef3f9'),0,1,0,G.send);const ar=add(new T.ConeGeometry(.26,.55,16),M('#ff7a1a',.5),.95,1,0,G.send);ar.rotation.z=-Math.PI/2;
+// hitl gate
+add(new T.BoxGeometry(.3,2.3,.3),M('#c98a66'),0,1.15,-1.05,G.hitl);add(new T.BoxGeometry(.3,2.3,.3),M('#c98a66'),0,1.15,1.05,G.hitl);add(new T.BoxGeometry(.32,.22,2.4),M('#ff9f6e',.3),0,2.35,0,G.hitl);
+const arm=new T.Group();arm.position.set(0,1.3,-1.05);G.hitl.add(arm);add(new T.BoxGeometry(.16,.16,2.1),M('#ff7a1a',.4),0,0,1.05,arm);A.arm=arm;
+// langsmith tower
+add(new T.CylinderGeometry(.3,.55,3.2,16),M('#c9b36a'),0,1.7,0,G.smith);add(new T.SphereGeometry(.38,20,16),M('#ffd166',.8),0,3.45,0,G.smith);
+A.rings=[0,1].map(n=>{const r=add(new T.TorusGeometry(.9+n*.35,.04,8,48),M('#ffd166',.7),0,2.2+n*.6,0,G.smith);r.rotation.x=Math.PI/2+.3*(n?-1:1);return r});
+// token
+const tok=add(new T.SphereGeometry(.3,24,16),M('#ff7a1a',1.2));const pl=new T.PointLight(0xff7a1a,2.2,7);sc.add(pl);
+const lbls=$('lbls'),LB={};for(const k in ST){const d=document.createElement('div');d.className='lbl';d.style.setProperty('--c',ST[k].c);d.textContent=ST[k].n;lbls.appendChild(d);LB[k]=d}
+const port=k=>{const p=ST[k].p;return new T.Vector3(p[0],k==='claude'?2.4:k==='smith'?2.6:1.5,p[2])};
+let segs=[],grp=null,t0=0,step=0;const up=new T.Vector3(0,1,0);
+function route(path,st){step=st;if(grp){grp.traverse(o=>o.geometry&&o.geometry.dispose());sc.remove(grp)}grp=new T.Group();sc.add(grp);segs=[];
+ const mat=new T.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.6}),hm=new T.MeshBasicMaterial({color:'#ff7a1a'});
+ for(let n=1;n<path.length;n++){const p0=port(path[n-1]),p1=port(path[n]),m=p0.clone().lerp(p1,.5);m.y+=1+p0.distanceTo(p1)*.1;
+  const cv=new T.QuadraticBezierCurve3(p0,m,p1);segs.push(cv);grp.add(new T.Mesh(new T.TubeGeometry(cv,40,.05,8,false),mat));
+  const h=new T.Mesh(new T.ConeGeometry(.2,.5,16),hm);h.position.copy(cv.getPoint(.82));h.quaternion.setFromUnitVectors(up,cv.getTangent(.82).normalize());grp.add(h)}
+ t0=performance.now();for(const k in ST){const on=path.includes(k);pads[k].material.emissiveIntensity=on?.8:.1;LB[k].classList.toggle('on',on)}
+ A.armT=(st===15||st===16)?0:-Math.PI/2.2;}
+let W=1,H=1;function size(){W=el.clientWidth;H=el.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;rad=W<520?28:22;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(el);size();
+let drag=null;R.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,yaw];R.domElement.setPointerCapture(e.pointerId)});
+R.domElement.addEventListener('pointermove',e=>{if(drag)yaw=drag[1]-(e.clientX-drag[0])*.008});R.domElement.addEventListener('pointerup',()=>drag=null);
+const vv=new T.Vector3(),green=new T.Color('#3ddc97'),red=new T.Color('#ff5a5a');
+function frame(now){const y=yaw+(rm||drag?0:Math.sin(now/4500)*.1);
+ cam.position.set(tgt.x+rad*Math.sin(pol)*Math.sin(y),tgt.y+rad*Math.cos(pol),tgt.z+rad*Math.sin(pol)*Math.cos(y));cam.lookAt(tgt);
+ const ns=segs.length;if(ns){const u=rm?1:Math.min(1,(now-t0)/(ns*1000)),f=u*ns,k=Math.min(ns-1,Math.floor(f)),e=f-k,s2=e<.5?2*e*e:1-(-2*e+2)**2/2;tok.position.copy(segs[k].getPoint(u===1?1:s2))}
+ else{const p=port(S[step].path[0]);tok.position.set(p.x,p.y+1.2+(rm?0:Math.sin(now/300)*.12),p.z)}
+ pl.position.copy(tok.position);
+ if(!rm){A.cl.rotation.y+=.01;A.cl.rotation.x+=.004;A.clr.rotation.z+=.008;A.mwt.rotation.y+=.012;A.mwp.rotation.y-=.012;A.door.rotation.z+=.01;A.rings.forEach((r,n)=>r.rotation.z+=n?-.012:.015);
+  const bl=(now%3200)<140?.15:1;A.eyes.forEach(e=>e.scale.y=bl)}
+ A.chk.material.color.copy(step>=9?green:red);A.chk.material.emissive.copy(A.chk.material.color);
+ A.arm.rotation.x+=((A.armT??-1.4)-A.arm.rotation.x)*(rm?1:.08);
+ R.render(sc,cam);
+ for(const k in ST){vv.set(ST[k].p[0],ST[k].h,ST[k].p[2]).project(cam);const d=LB[k];if(vv.z>1){d.hidden=true;continue}d.hidden=false;d.style.left=((vv.x+1)/2*W)+'px';d.style.top=((1-vv.y)/2*H)+'px'}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+return{route};}
+}
+</script>
+</body>
+</html>

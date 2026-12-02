@@ -17,6 +17,7 @@ dependencies = [
     "langchain-mcp-adapters>=0.3.2",
     "langchain-openai>=1.8.2",
     "langchain-text-splitters>=1.2.0",
+    "langchain-voyageai>=0.4.1",
     "langgraph-cli[inmem]>=0.4.43",
     "langsmith>=0.15.0",
     "mcp-server-time>=2026.10.10",

@@ -78,7 +78,11 @@ async def dynamic_tool_call(
 
 
 authenticated_prompt = "You are a helpful assistant that can check the inbox and send emails."
-unauthenticated_prompt = "You are a helpful assistant that can authenticate users."
+unauthenticated_prompt = (
+    "You are an email assistant. Before you can read or send emails, the user must sign in. "
+    "Ask for their email and password, then use the authenticate tool. "
+    "After a successful sign-in you will receive the tools to check the inbox and send emails."
+)
 
 
 @dynamic_prompt

@@ -64,6 +64,17 @@ button.pri{background:var(--org);border-color:var(--org);color:#1a0b00}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{min-height:380px}}
 @media(prefers-reduced-motion:reduce){.lbl{transition:none}}
+.story{display:grid;gap:22px;max-width:920px}
+.story .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.story h3{margin:0 0 10px}
+.story p{margin:0}
+.story ol.prob{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.story ol.nar{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.story ol.nar li{display:grid;gap:6px;border-left:3px solid var(--org);padding-left:14px}
+.story .go{justify-self:start;min-height:36px;padding:0 12px;font-size:14px;border-color:var(--org)}
+.story .tb{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 10px}
+.story .tb th,.story .tb td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
 </style>
 
 <style>[hidden]{display:none!important}</style>
@@ -110,6 +121,36 @@ button.pri{background:var(--org);border-color:var(--org);color:#1a0b00}
   <p class="note">Basado en el notebook <code>3.3_hitl.ipynb</code> ejecutado con <code>claude-haiku-5-5</code>. El envío del correo es simulado: la herramienta solo devuelve «Email sent».</p>
 </div></section>
 
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>El relato, paso a paso</h2>
+  <div class="story" id="story">
+    <div class="box"><h3>Qué resuelve esta lección</h3><p>Cómo darle a un agente la capacidad de actuar sin perder el control humano sobre lo que no tiene vuelta atrás.</p><p style="margin-top:10px"><b>El problema, en simple:</b> Un agente que puede enviar correos, pagar o borrar puede equivocarse. Si actúa solo, el error llega directo al mundo real.</p><div class="scroll"><table class="tb" style="margin-top:10px"><tr><th>Riesgo</th><th>Qué podría pasar</th></tr><tr><td>¿Qué sale de aquí?</td><td>Que envíe un correo equivocado sin que nadie lo revise</td></tr><tr><td>¿Y si quiero corregir?</td><td>Que solo puedas aceptar o cancelar, sin decir qué cambiar</td></tr><tr><td>¿Se pierde el trabajo?</td><td>Que al detenerse tenga que empezar de cero</td></tr></table></div><p><b>Cómo lo resuelve:</b></p><div class="scroll"><table class="tb"><tr><th>Riesgo</th><th>Solución</th><th>Lección</th></tr><tr><td>¿Qué sale de aquí?</td><td>Un guardia que detiene send_email hasta que decidas</td><td>3.3 · Aprobación humana (middleware)</td></tr><tr><td>¿Y si quiero corregir?</td><td>Tres decisiones: aprobar, rechazar con un motivo o editar el texto</td><td>3.3 · Aprobación humana</td></tr><tr><td>¿Se pierde el trabajo?</td><td>Se guarda la partida y se retoma con el mismo expediente</td><td>Módulo 1 · Memoria (checkpointer y thread_id)</td></tr></table></div><p><b>La idea de fondo:</b> Un agente puede hacer mucho solo, pero en producción lo irreversible necesita supervisión. La aprobación humana separa lo seguro, como leer, de lo delicado, como enviar. Es lo que haría un equipo de soporte que procesa reembolsos: el agente prepara el reembolso y una persona lo autoriza.</p><pre style="margin:10px 0">Proponer → Pausar → Decidir → Continuar</pre><p><b>Lo que no resuelve (porque es un ejercicio):</b></p><ul style="margin:6px 0 10px;padding-left:1.2em"><li>No verifica quién es la persona: cualquiera que use el agente puede aprobar. La identificación se agrega en la 3.5.</li><li>Con «editar» se ejecuta tu texto sin más revisión: el control protege de los errores del agente, no de los de la persona.</li><li>La memoria se pierde al reiniciar (InMemorySaver), y el envío es simulado.</li></ul><p><b>En una frase:</b> El agente propone y la persona decide.</p></div>
+    <div class="box"><h3>El problema</h3><ol class="prob"><li>El agente puede leer y escribir correos solo, pero enviar no tiene vuelta atrás.</li><li>Si redacta algo equivocado, se envía sin que nadie lo revise.</li><li>Queremos poder aprobar, pedir cambios o escribir el texto nosotros, sin empezar de cero cada vez.</li></ol></div>
+    <div class="box"><h3>Lo que vamos a hacer</h3><p>Construir un agente que lee libremente, se detiene antes de enviar, guarda dónde quedó y continúa con tu decisión: aprobar, rechazar o editar.</p></div>
+    <div><h3>Primera parte: preparar</h3><ol class="nar">
+      <li><button class="go" data-i="0">📍 Paso 1 · read_email y send_email</button><p>Le damos al agente dos herramientas: una para leer el correo y otra para enviarlo. El envío es simulado: solo responde «Email sent».</p></li>
+      <li><button class="go" data-i="1">📍 Paso 2 · Agente</button><p>Armamos al agente con Claude como cerebro, una libreta con el correo, una bóveda para guardar la partida y un guardia en la salida. La regla: leer es libre, enviar necesita firma.</p></li>
+    </ol></div>
+    <div><h3>Segunda parte: el pedido y la pausa</h3><ol class="nar">
+      <li><button class="go" data-i="2">📍 Paso 3 · Tú → Agente</button><p>Le pides leer el correo y responder de inmediato, y le entregas el correo de John: «llegaré tarde, ¿podemos cambiar la reunión?». Es el expediente 1.</p></li>
+      <li><button class="go" data-i="3">📍 Paso 4 · Agente → Claude</button><p>Claude recibe tu pedido y la lista de herramientas, y decide empezar por leer.</p></li>
+      <li><button class="go" data-i="4">📍 Paso 5 · Claude → Agente → read_email</button><p>Leer no es peligroso, así que el guardia no interviene: la herramienta trae el correo de John.</p></li>
+      <li><button class="go" data-i="5">📍 Paso 6 · read_email → Agente → Claude</button><p>Claude lee el correo, redacta una respuesta y pide enviarla.</p></li>
+      <li><button class="go" data-i="6">📍 Paso 7 · Claude → Middleware de aprobación</button><p>El guardia revisa su regla: enviar necesita firma. Baja la barrera y prepara una solicitud de aprobación con el borrador.</p></li>
+      <li><button class="go" data-i="7">📍 Paso 8 · Middleware → Checkpointer</button><p>Para no perder nada, se guarda la partida en la bóveda bajo el expediente 1: mensajes, correo y la acción pendiente.</p></li>
+      <li><button class="go" data-i="8">📍 Paso 9 · Checkpointer → Tú</button><p>Te llega la pausa con el borrador sobre el escritorio. Todavía no ha salido nada.</p></li>
+    </ol></div>
+    <div><h3>Tercera parte: tu decisión</h3><ol class="nar">
+      <li><button class="go" data-i="9">📍 Paso 10 · Tú → Agente</button><p>Decides. Puedes aprobar, rechazar con un motivo («fírmalo como Your merciful leader») o escribir tu propio texto.</p></li>
+      <li><button class="go" data-i="10">📍 Paso 11 · Checkpointer → Middleware → send_email o Claude</button><p>Con el mismo expediente, el agente recupera la partida donde quedó. Si apruebas o editas, la barrera sube y el sobre sale. Si rechazas, no sale nada y Claude recibe tu motivo.</p></li>
+      <li><button class="go" data-i="11">📍 Paso 12 · send_email → Claude → Tú</button><p>Si aprobaste, Claude confirma el envío. Si rechazaste, corrige el borrador y vuelve a pedir permiso: regresa al paso 7. Si editaste, Claude te avisa que salió tu texto y no el suyo.</p></li>
+    </ol></div>
+    <div><h3>Cuarta parte: revisar lo que pasó</h3><ol class="nar">
+      <li><button class="go" data-i="12">📍 Paso 13 · Agente → LangSmith</button><p>Cada pedido y cada decisión quedan como una traza en LangSmith (3.3-T1 a 3.3-T5). La pausa parte la conversación en dos trazas, unidas por el mismo expediente.</p></li>
+    </ol></div>
+    <div class="box"><h3>Lo que nos llevamos</h3><div class="scroll"><table class="tb"><tr><th>Riesgo</th><th>Cómo se resolvió</th><th>Pasos</th></tr><tr><td>Enviar sin revisar</td><td>Guardia que detiene send_email</td><td>2 y 7</td></tr><tr><td>Perder el trabajo al pausar</td><td>Bóveda con el expediente (checkpointer y thread_id)</td><td>8 y 11</td></tr><tr><td>Solo poder aceptar o cancelar</td><td>Tres decisiones: aprobar, rechazar o editar</td><td>10, 11 y 12</td></tr></table></div><p><b>En una frase:</b> El agente hace solo lo seguro, se detiene ante lo delicado y tú decides cómo sigue.</p></div>
+  </div>
+</div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -147,6 +188,7 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.data
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{br=b.dataset.b;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));go(i)});
 function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='Reproducir todo'}}
 $('play').onclick=()=>{if(timer)return stop();go(0);$('play').textContent='Pausar';timer=setInterval(()=>{if(i===S.length-1)return stop();go(i+1)},4800)};
+$('story').onclick=e=>{const b=e.target.closest('.go');if(b){stop();go(+b.dataset.i);$('stage').scrollIntoView({behavior:'smooth',block:'nearest'})}};
 let scene=null;
 try{scene=build()}catch(e){$('stage').insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 16px 16px;color:#e8eef6">Tu navegador no pudo mostrar la escena 3D. Los pasos siguen funcionando abajo.</p>')}
 panel();scene&&scene.route(v(S[0].path),0);

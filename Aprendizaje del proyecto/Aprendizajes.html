@@ -77,6 +77,12 @@
   nav#indice .grupo ol,nav#indice .grupo ul{columns:1;margin:0}
   nav#indice .grupo ul{list-style:none;padding-left:6px}
   @media(min-width:700px){nav#indice .sub2{columns:2;column-gap:28px} nav#indice .sub2>div{break-inside:avoid}}
+  .logica{border:2px solid var(--goal);border-radius:12px;padding:16px 18px;margin:12px 0 18px;background:var(--goal-soft)}
+  .logica h3{margin:0 0 8px;color:var(--goal)}
+  .logica ol{margin:6px 0 10px;padding-left:1.3em}
+  .logica li{margin:4px 0}
+  .logica pre{margin:10px 0;white-space:pre-wrap}
+  .logica .frase{font-weight:600;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -95,7 +101,7 @@
 <div class="grupo"><h3>Tema 2. Crear el proyecto y proteger las claves</h3><ol start="6"><li><a href="#p6">Crear el proyecto con uv init</a></li><li><a href="#p7">Instalar las librerías con uv add</a></li><li><a href="#p8">Proteger las claves: .env.example y .gitignore</a></li><li><a href="#p9">Agregar el proveedor Anthropic</a></li><li><a href="#p10">Verificar que el entorno funciona</a></li><li><a href="#p11">Completar las claves del curso y crear el .env</a></li></ol></div>
 <div class="grupo"><h3>Tema 3. Notebooks, GitHub y práctica del curso</h3><ol start="12"><li><a href="#p12">Primer notebook "hello world" y elegir el kernel</a></li><li><a href="#p13">Primer commit y subirlo a GitHub</a></li><li><a href="#p14">Traer los notebooks del curso y adaptarlos a Claude</a></li><li><a href="#p15">Instalar LangGraph Studio</a></li><li><a href="#p16">Probar las Lecciones 4 y 5 con Claude</a></li><li><a href="#p17">Adaptar el Wedding Planner y el agente de correo</a></li><li><a href="#p18">Entender MCP: cliente y servidor</a></li><li><a href="#p19">Contexto, estado y memoria</a></li></ol></div>
 <div class="grupo"><h3>Tema 4. Buenas prácticas</h3><ul><li><a href="#buenas-practicas">Buenas prácticas para construir proyectos</a></li><li><a href="#buenas-practicas-leccion">Buenas prácticas según la lección</a></li></ul></div>
-<div class="grupo"><h3>Tema 5. Seguimiento y consulta</h3><ul><li><a href="#pendiente">Lo que falta por hacer</a></li><li><a href="#glosario">Glosario rápido</a></li></ul></div>
+<div class="grupo"><h3>Tema 5. Seguimiento y consulta</h3><ul><li><a href="#recorrido-3d">Recorridos visuales en 3D</a></li><li><a href="#relato-aprobacion">Relato: aprobación humana</a></li><li><a href="#relato-correo">Relato: asistente de correo</a></li><li><a href="#pendiente">Lo que falta por hacer</a></li><li><a href="#glosario">Glosario rápido</a></li></ul></div>
   </div>
 </nav>
 
@@ -636,9 +642,23 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
       <div class="n"><b>Natural</b>Consultar lo que dice el fabricante, no lo que alguien recuerda.</div>
     </div>
   </div>
+  <div class="clave">
+    <h4><span class="sub">5</span>Si Windows bloquea un programa del entorno, ejecutarlo a través de Python</h4>
+    <p class="intro"><b>Por qué es importante:</b> El Control inteligente de aplicaciones de Windows puede bloquear archivos sin firma del <code>.venv</code>, como <code>langgraph.exe</code> o partes de <code>sqlalchemy</code>. El error dice <i>An Application Control policy has blocked this file</i>. Desactivar esa protección expone todo el equipo; es mejor rodear el bloqueo.</p>
+    <p class="intro"><b>Cuándo se utiliza:</b> Cada vez que el curso indique <code>langgraph dev</code> o <code>uv run langgraph dev</code>.</p>
+    <pre><code>cd notebooks/module-3
+python -m langgraph_cli dev
+# si "python" no se reconoce:
+..\..\.venv\Scripts\python.exe -m langgraph_cli dev</code></pre>
+    <p class="donde"><b>En nuestro recorrido:</b> Lección 3.6 (Agent Chat UI): <code>uv run langgraph dev</code> falló con <code>Failed to spawn: langgraph</code>. Con <code>python -m langgraph_cli dev</code> el servidor arrancó en <code>http://127.0.0.1:2024</code> y cargó el grafo <code>agent</code>. En el Wedding Planner (2.4), el mismo bloqueo con <code>sqlalchemy</code> se resolvió fijando la versión 2.0.</p>
+    <div class="dic">
+      <div class="t"><b>Técnico</b>Ejecutar el módulo con <code>python -m</code> en lugar del lanzador <code>.exe</code></div>
+      <div class="n"><b>Natural</b>Si el portero no deja pasar el atajo, entrar por la puerta principal, que sí está autorizada.</div>
+    </div>
+  </div>
   <h3>Seguridad y datos</h3>
   <div class="clave">
-    <h4><span class="sub">5</span>Claves en <code>.env</code>, <code>.env</code> en <code>.gitignore</code> y un <code>.env.example</code> vacío</h4>
+    <h4><span class="sub">6</span>Claves en <code>.env</code>, <code>.env</code> en <code>.gitignore</code> y un <code>.env.example</code> vacío</h4>
     <p class="intro"><b>Por qué es importante:</b> Una clave subida a un repositorio la puede usar otra persona y el cobro llega a tu cuenta. Un repositorio privado también puede dejar de serlo.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Desde el primer día, antes del primer commit.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Pasos 8, 11 y 13: antes de cada subida se verificó que <code>.env</code> estuviera ignorado y que no hubiera claves en los cambios.</p>
@@ -648,7 +668,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">6</span>Saber a dónde viajan los datos que se envían</h4>
+    <h4><span class="sub">7</span>Saber a dónde viajan los datos que se envían</h4>
     <p class="intro"><b>Por qué es importante:</b> Cada llamada a un modelo envía el texto a un tercero, y las herramientas de trazas como LangSmith pueden guardar los mensajes completos.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Antes de usar información privada de personas o de una empresa.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Paso 15 y Lección 2: la traza del video muestra el mensaje completo del usuario como entrada.</p>
@@ -659,7 +679,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
   </div>
   <h3>Organización del trabajo</h3>
   <div class="clave">
-    <h4><span class="sub">7</span>Notebook para explorar, script para lo que se repite o se publica</h4>
+    <h4><span class="sub">8</span>Notebook para explorar, script para lo que se repite o se publica</h4>
     <p class="intro"><b>Por qué es importante:</b> El notebook sirve para probar por pedazos y ver resultados. Un proceso que corre solo, o que otros usan, necesita un archivo <code>.py</code>.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Al decidir dónde escribir cada pieza de código.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Lección 5 del curso: el Chef Personal viene como <code>.ipynb</code> y como <code>.py</code>. Y en este laboratorio los agentes que llaman a Claude se separan del código determinístico.</p>
@@ -669,7 +689,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">8</span>Probar en pequeño antes de construir</h4>
+    <h4><span class="sub">9</span>Probar en pequeño antes de construir</h4>
     <p class="intro"><b>Por qué es importante:</b> Encontrar un fallo de configuración con una sola llamada es barato. Encontrarlo en medio de un proyecto grande es confuso.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Después de configurar el entorno y cada vez que se agrega una pieza nueva.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Pasos 10 y 12: una importación de las librerías y un «hola mundo» con el modelo. También se probó que <code>langgraph dev</code> levantara.</p>
@@ -679,7 +699,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">9</span>Respetar la estructura del laboratorio: cada cosa en su carpeta</h4>
+    <h4><span class="sub">10</span>Respetar la estructura del laboratorio: cada cosa en su carpeta</h4>
     <p class="intro"><b>Por qué es importante:</b> Mantiene separado el código que llama a Claude del que no, y evita mezclar un proyecto con otro.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Al crear un proyecto y al decidir dónde va un archivo nuevo.</p>
     <p class="donde"><b>En nuestro recorrido:</b> El <code>CLAUDE.md</code> del laboratorio define la plantilla, el aislamiento entre proyectos y la regla de <code>scripts/</code> frente a <code>agentes-sdk/</code>.</p>
@@ -690,7 +710,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
   </div>
   <h3>Trabajar con modelos de IA</h3>
   <div class="clave">
-    <h4><span class="sub">10</span>No atar el proyecto a un solo proveedor, pero verificar qué sabe hacer cada modelo</h4>
+    <h4><span class="sub">11</span>No atar el proyecto a un solo proveedor, pero verificar qué sabe hacer cada modelo</h4>
     <p class="intro"><b>Por qué es importante:</b> Cambiar de proveedor suele ser cambiar un nombre, pero no todo se traslada: algunas funciones son exclusivas de un modelo.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Al elegir o cambiar de modelo.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Paso 14: se pasó de GPT a Claude cambiando el nombre, pero el audio del notebook 1.4 no se pudo adaptar porque Claude no recibe audio.</p>
@@ -700,7 +720,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">11</span>Controlar costos y límites desde el inicio</h4>
+    <h4><span class="sub">12</span>Controlar costos y límites desde el inicio</h4>
     <p class="intro"><b>Por qué es importante:</b> Se paga por tokens y por cada servicio externo. Un error en un ciclo puede gastar mucho en minutos.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Desde las primeras pruebas, sobre todo con herramientas que gastan créditos o dinero.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Una pregunta corta a Haiku gastó 19 tokens de entrada y 146 de salida, y cada búsqueda con Tavily gasta un crédito de la cuota.</p>
@@ -710,7 +730,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">12</span>Prepararse para que el proveedor falle</h4>
+    <h4><span class="sub">13</span>Prepararse para que el proveedor falle</h4>
     <p class="intro"><b>Por qué es importante:</b> Los servicios se saturan o se caen. Sin reintentos ni un modelo de reserva, el proyecto entero se detiene.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> En cualquier proyecto que dependa de la respuesta de un modelo.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Al ejecutar el notebook <code>1.1_foundational_models</code>, Gemini respondió «503 UNAVAILABLE» por alta demanda.</p>
@@ -720,7 +740,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">13</span>Activar las trazas desde el principio</h4>
+    <h4><span class="sub">14</span>Activar las trazas desde el principio</h4>
     <p class="intro"><b>Por qué es importante:</b> Cuando algo sale lento o mal, la traza muestra qué paso fue, en vez de adivinar.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> En cuanto el proyecto tenga algo más que una llamada simple.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Paso 11 y Lección 2: <code>LANGSMITH_TRACING</code> en el <code>.env</code>. En el video, una sola herramienta consumió 103 de los 141 segundos.</p>
@@ -731,7 +751,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
   </div>
   <h3>Calidad y continuidad</h3>
   <div class="clave">
-    <h4><span class="sub">14</span>Comprobar ejecutando, no suponiendo</h4>
+    <h4><span class="sub">15</span>Comprobar ejecutando, no suponiendo</h4>
     <p class="intro"><b>Por qué es importante:</b> Un código que «debería funcionar» puede fallar por detalles que solo aparecen al correrlo.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Antes de dar por bueno un cambio, una adaptación o una explicación.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Paso 14: al adaptar los notebooks a Claude se ejecutaron, y así aparecieron el fallo de Gemini y la imposibilidad del audio.</p>
@@ -741,7 +761,7 @@ return runtime.context.favourite_colour          # dentro de la herramienta</cod
     </div>
   </div>
   <div class="clave">
-    <h4><span class="sub">15</span>Versionar con Git en pasos pequeños y dejar registro de lo aprendido</h4>
+    <h4><span class="sub">16</span>Versionar con Git en pasos pequeños y dejar registro de lo aprendido</h4>
     <p class="intro"><b>Por qué es importante:</b> Da respaldo, historial y la posibilidad de volver atrás. Documentar el porqué evita rehacer decisiones.</p>
     <p class="intro"><b>Cuándo se utiliza:</b> Después de cada bloque que funciona.</p>
     <p class="donde"><b>En nuestro recorrido:</b> Paso 13 y los commits siguientes, más este mismo documento, que guarda qué se hizo y por qué.</p>
@@ -979,8 +999,118 @@ agent.invoke({"messages": [pregunta]}, config)                           # se us
 </section>
 
 <section class="paso" id="recorrido-3d">
-  <h2>Recorrido visual: aprobación humana en 3D</h2>
-  <p>Los 13 pasos del notebook <code>3.3_hitl</code>, con la parte del framework que actúa en cada uno: <a href="aprobacion-humana-3d.html">abrir el recorrido en 3D</a>. Necesita conexión a internet para cargar la librería gráfica.</p>
+  <h2>Recorridos visuales en 3D</h2>
+  <p>Escenas para seguir cada proceso de punta a punta, con pasos numerados y la parte del framework que actúa. Necesitan conexión a internet para cargar la librería gráfica.</p>
+  <table><tr><th>Recorrido</th><th>Lección</th><th>Pasos</th></tr>
+  <tr><td><a href="aprobacion-humana-3d.html">Aprobación humana en 3D</a></td><td>3.3</td><td>13</td></tr>
+  <tr><td><a href="asistente-correo-3d.html">Asistente de correo en 3D</a></td><td>3.5</td><td>20</td></tr></table>
+</section>
+
+<section class="paso" id="relato-aprobacion">
+  <h2>Relato: aprobación humana (lección 3.3)</h2>
+  <p>Para seguirlo con la escena: <a href="aprobacion-humana-3d.html">abrir el recorrido en 3D</a>. Cada «Paso N» corresponde al mismo número del recorrido.</p>
+  <div class="logica" role="note">
+    <h3>⭐ La lógica en una mirada</h3>
+    <ol><li><b>Haces el pedido:</b> leer el correo de John y responderlo.</li><li><b>Un middleware sobre el agente:</b><table><tr><th>Middleware</th><th>Qué cambia</th><th>Para qué</th></tr><tr><td><code>HumanInTheLoopMiddleware</code></td><td>Pausa antes de enviar</td><td>Que tú revises la respuesta antes de que salga: <code>read_email</code> libre, <code>send_email</code> con firma</td></tr></table></li><li><b>Lee el correo libremente:</b> leer no necesita permiso.</li><li><b>Prepara la respuesta y se detiene:</b> la partida queda guardada con el número de expediente.</li><li><b>Tú la ves y decides:</b> aprobar, rechazar con un motivo o editar el texto.</li><li><b>Continúa donde quedó:</b> si apruebas o editas, se envía; si rechazas, corrige y vuelve a pedir permiso.</li></ol>
+    <pre><code>Pedido ─► lee el correo ─► redacta ─► ⏸ TÚ DECIDES
+                                       ├─ aprobar ─► se envía
+                                       ├─ editar ──► se envía tu texto
+                                       └─ rechazar ► corrige ─► ⏸ otra vez</code></pre>
+    <table><tr><th>Cuándo actúa</th><th>Qué</th></tr><tr><td>Antes de ejecutar <code>send_email</code></td><td><code>HumanInTheLoopMiddleware</code></td></tr><tr><td>Al retomar</td><td>El checkpointer recupera la partida con el mismo <code>thread_id</code></td></tr></table>
+    <p class="frase">En una frase: El agente propone, se detiene ante lo irreversible y tú decides cómo sigue.</p>
+  </div>
+  <h3>Qué resuelve esta lección</h3>
+  <p>Cómo darle a un agente la capacidad de actuar sin perder el control humano sobre lo que no tiene vuelta atrás.</p>
+  <p><b>El problema, en simple:</b> Un agente que puede enviar correos, pagar o borrar puede equivocarse. Si actúa solo, el error llega directo al mundo real.</p>
+  <table><tr><th>Riesgo</th><th>Qué podría pasar</th></tr><tr><td>¿Qué sale de aquí?</td><td>Que envíe un correo equivocado sin que nadie lo revise</td></tr><tr><td>¿Y si quiero corregir?</td><td>Que solo puedas aceptar o cancelar, sin decir qué cambiar</td></tr><tr><td>¿Se pierde el trabajo?</td><td>Que al detenerse tenga que empezar de cero</td></tr></table>
+  <p><b>Cómo lo resuelve:</b></p>
+  <table><tr><th>Riesgo</th><th>Solución</th><th>Lección</th></tr><tr><td>¿Qué sale de aquí?</td><td>Un guardia que detiene send_email hasta que decidas</td><td>3.3 · Aprobación humana (middleware)</td></tr><tr><td>¿Y si quiero corregir?</td><td>Tres decisiones: aprobar, rechazar con un motivo o editar el texto</td><td>3.3 · Aprobación humana</td></tr><tr><td>¿Se pierde el trabajo?</td><td>Se guarda la partida y se retoma con el mismo expediente</td><td>Módulo 1 · Memoria (checkpointer y thread_id)</td></tr></table>
+  <p><b>La idea de fondo:</b> Un agente puede hacer mucho solo, pero en producción lo irreversible necesita supervisión. La aprobación humana separa lo seguro, como leer, de lo delicado, como enviar. Es lo que haría un equipo de soporte que procesa reembolsos: el agente prepara el reembolso y una persona lo autoriza.</p>
+  <pre><code>Proponer → Pausar → Decidir → Continuar</code></pre>
+  <p><b>Lo que no resuelve (porque es un ejercicio):</b></p>
+  <ul><li>No verifica quién es la persona: cualquiera que use el agente puede aprobar. La identificación se agrega en la 3.5.</li><li>Con «editar» se ejecuta tu texto sin más revisión: el control protege de los errores del agente, no de los de la persona.</li><li>La memoria se pierde al reiniciar (InMemorySaver), y el envío es simulado.</li></ul>
+  <div class="objetivo"><b>En una frase:</b> El agente propone y la persona decide.</div>
+  <h3>El relato: el problema</h3>
+  <ol><li>El agente puede leer y escribir correos solo, pero enviar no tiene vuelta atrás.</li><li>Si redacta algo equivocado, se envía sin que nadie lo revise.</li><li>Queremos poder aprobar, pedir cambios o escribir el texto nosotros, sin empezar de cero cada vez.</li></ol>
+  <h3>Lo que vamos a hacer</h3>
+  <p>Construir un agente que lee libremente, se detiene antes de enviar, guarda dónde quedó y continúa con tu decisión: aprobar, rechazar o editar.</p>
+  <h3>Primera parte: preparar</h3>
+  <p><b>📍 Paso 1 · read_email y send_email.</b> Le damos al agente dos herramientas: una para leer el correo y otra para enviarlo. El envío es simulado: solo responde «Email sent».</p>
+  <p><b>📍 Paso 2 · Agente.</b> Armamos al agente con Claude como cerebro, una libreta con el correo, una bóveda para guardar la partida y un guardia en la salida. La regla: leer es libre, enviar necesita firma.</p>
+  <h3>Segunda parte: el pedido y la pausa</h3>
+  <p><b>📍 Paso 3 · Tú → Agente.</b> Le pides leer el correo y responder de inmediato, y le entregas el correo de John: «llegaré tarde, ¿podemos cambiar la reunión?». Es el expediente 1.</p>
+  <p><b>📍 Paso 4 · Agente → Claude.</b> Claude recibe tu pedido y la lista de herramientas, y decide empezar por leer.</p>
+  <p><b>📍 Paso 5 · Claude → Agente → read_email.</b> Leer no es peligroso, así que el guardia no interviene: la herramienta trae el correo de John.</p>
+  <p><b>📍 Paso 6 · read_email → Agente → Claude.</b> Claude lee el correo, redacta una respuesta y pide enviarla.</p>
+  <p><b>📍 Paso 7 · Claude → Middleware de aprobación.</b> El guardia revisa su regla: enviar necesita firma. Baja la barrera y prepara una solicitud de aprobación con el borrador.</p>
+  <p><b>📍 Paso 8 · Middleware → Checkpointer.</b> Para no perder nada, se guarda la partida en la bóveda bajo el expediente 1: mensajes, correo y la acción pendiente.</p>
+  <p><b>📍 Paso 9 · Checkpointer → Tú.</b> Te llega la pausa con el borrador sobre el escritorio. Todavía no ha salido nada.</p>
+  <h3>Tercera parte: tu decisión</h3>
+  <p><b>📍 Paso 10 · Tú → Agente.</b> Decides. Puedes aprobar, rechazar con un motivo («fírmalo como Your merciful leader») o escribir tu propio texto.</p>
+  <p><b>📍 Paso 11 · Checkpointer → Middleware → send_email o Claude.</b> Con el mismo expediente, el agente recupera la partida donde quedó. Si apruebas o editas, la barrera sube y el sobre sale. Si rechazas, no sale nada y Claude recibe tu motivo.</p>
+  <p><b>📍 Paso 12 · send_email → Claude → Tú.</b> Si aprobaste, Claude confirma el envío. Si rechazaste, corrige el borrador y vuelve a pedir permiso: regresa al paso 7. Si editaste, Claude te avisa que salió tu texto y no el suyo.</p>
+  <h3>Cuarta parte: revisar lo que pasó</h3>
+  <p><b>📍 Paso 13 · Agente → LangSmith.</b> Cada pedido y cada decisión quedan como una traza en LangSmith (3.3-T1 a 3.3-T5). La pausa parte la conversación en dos trazas, unidas por el mismo expediente.</p>
+  <h3>Lo que nos llevamos</h3>
+  <table><tr><th>Riesgo</th><th>Cómo se resolvió</th><th>Pasos</th></tr><tr><td>Enviar sin revisar</td><td>Guardia que detiene send_email</td><td>2 y 7</td></tr><tr><td>Perder el trabajo al pausar</td><td>Bóveda con el expediente (checkpointer y thread_id)</td><td>8 y 11</td></tr><tr><td>Solo poder aceptar o cancelar</td><td>Tres decisiones: aprobar, rechazar o editar</td><td>10, 11 y 12</td></tr></table>
+  <div class="objetivo"><b>En una frase:</b> El agente hace solo lo seguro, se detiene ante lo delicado y tú decides cómo sigue.</div>
+</section>
+
+<section class="paso" id="relato-correo">
+  <h2>Relato: el asistente de correo (lección 3.5)</h2>
+  <p>Para seguirlo con la escena: <a href="asistente-correo-3d.html">abrir el recorrido en 3D</a>. Cada «Paso N» corresponde al mismo número del recorrido.</p>
+  <div class="logica" role="note">
+    <h3>⭐ La lógica en una mirada</h3>
+    <ol><li><b>Ingresas con tus credenciales.</b> El agente comprueba que <b>tú eres Julie</b> (no verifica a quien te escribe): compara con la ficha y lo anota en la libreta.</li><li><b>Tres middleware sobre el mismo agente:</b><table><tr><th>Middleware</th><th>Qué cambia</th><th>Para qué</th></tr><tr><td><code>dynamic_prompt</code></td><td>Las instrucciones</td><td>Darle una dirección distinta: primero «identifica al usuario», luego «revisa la bandeja»</td></tr><tr><td><code>dynamic_tool_call</code></td><td>Las herramientas</td><td>Que haga acciones distintas: primero solo identificarse, luego leer y enviar</td></tr><tr><td><code>HumanInTheLoopMiddleware</code></td><td>Pausa antes de enviar</td><td>Que tú revises la respuesta antes de que salga</td></tr></table></li><li><b>Revisa los correos:</b> lee el de Jane y te lo resume.</li><li><b>Prepara la respuesta y se detiene.</b></li><li><b>Tú la ves y decides:</b> aprobar, rechazar o editar.</li><li><b>Solo entonces se envía.</b></li></ol>
+    <pre><code>Tus credenciales ─► ¿eres Julie? ─► cambian instrucciones y herramientas
+                                          │
+                                          ▼
+        lee la bandeja ─► redacta ─► ⏸ TÚ REVISAS ─► se envía</code></pre>
+    <table><tr><th>Cuándo actúa</th><th>Qué</th></tr><tr><td>Antes de cada llamada a Claude</td><td><code>dynamic_prompt</code> y <code>dynamic_tool_call</code></td></tr><tr><td>Antes de ejecutar <code>send_email</code></td><td><code>HumanInTheLoopMiddleware</code></td></tr></table>
+    <p class="frase">En una frase: Mismo agente, distinto comportamiento según quién eres, y nada irreversible sin tu visto bueno.</p>
+  </div>
+  <h3>Qué resuelve esta lección</h3>
+  <p>Cómo construir un asistente que puedan usar personas reales de forma segura. Es el proyecto final del módulo 3 (agente listo para producción) y junta todo en un caso concreto: un asistente que gestiona tu correo.</p>
+  <p><b>El problema, en simple:</b> Un asistente de correo útil tiene acceso a algo privado (tus mensajes) y puede hacer algo irreversible (enviar). No basta con que funcione: tiene que ser seguro.</p>
+  <table><tr><th>Riesgo</th><th>Qué podría pasar</th></tr><tr><td>¿Con quién hablo?</td><td>Que cualquiera lea los correos de Julie</td></tr><tr><td>¿Qué puede hacer?</td><td>Que tenga acceso a todo desde el primer mensaje</td></tr><tr><td>¿Qué sale de aquí?</td><td>Que envíe algo equivocado sin que nadie lo revise</td></tr></table>
+  <p><b>Cómo lo resuelve:</b></p>
+  <table><tr><th>Riesgo</th><th>Solución</th><th>Lección</th></tr><tr><td>¿Con quién hablo?</td><td>Identificación: compara con una ficha y lo anota en la libreta</td><td>2.2 · Contexto y estado</td></tr><tr><td>¿Qué puede hacer?</td><td>Permisos que cambian: sin sesión, solo identificarse; con sesión, leer y enviar</td><td>3.4 · Agente dinámico</td></tr><tr><td>¿Qué sale de aquí?</td><td>Aprobación humana: se detiene antes de enviar</td><td>3.3 · Aprobación humana</td></tr><tr><td>No repetir todo</td><td>Memoria: recuerda la sesión en la misma conversación</td><td>Módulo 1 · Memoria</td></tr></table>
+  <p><b>La idea de fondo:</b> Hasta ahora cada pieza se aprendió por separado. La 3.5 muestra que un agente real necesita varias a la vez: identificar, dar permisos según quién es, actuar y pedir permiso antes de lo irreversible. Es el mismo patrón de un asistente bancario: verificar al cliente, mostrar solo lo que puede ver y confirmar antes de transferir dinero.</p>
+  <pre><code>Identificar → Dar permisos según quién es → Actuar → Pedir permiso antes de lo irreversible</code></pre>
+  <p><b>Lo que no resuelve (porque es un ejercicio):</b></p>
+  <ul><li>La contraseña está escrita en el código y se le envía al modelo. En un sistema real se verifica fuera del agente, por ejemplo con el inicio de sesión de la aplicación.</li><li>La bandeja y el envío son simulados: no hay un correo real conectado.</li><li>La memoria se pierde al reiniciar (InMemorySaver); en producción se guarda en una base de datos.</li></ul>
+  <div class="objetivo"><b>En una frase:</b> Pasar de un agente que funciona a uno en el que se puede confiar.</div>
+  <h3>El relato: el problema</h3>
+  <ol><li>Cualquiera podría pedirle los correos de Julie: el asistente debe saber con quién habla.</li><li>Debe comportarse distinto antes y después de que ella se identifique: primero solo pedir credenciales, después ayudar con el correo.</li><li>Enviar un correo no tiene vuelta atrás: Julie quiere revisar cada respuesta antes de que salga.</li></ol>
+  <h3>Lo que vamos a hacer</h3>
+  <p>Construir un asistente que pide identificación, cambia su comportamiento al verificarla y nunca envía nada sin permiso. Usa herramientas y memoria (módulo 1), contexto y estado (2.2), aprobación humana (3.3) y agente dinámico (3.4).</p>
+  <h3>Primera parte: preparar el escenario</h3>
+  <p><b>📍 Paso 1 · Contexto · ficha.</b> Antes de abrir la puerta dejamos en recepción una ficha con los datos de la verdadera Julie: su correo y su contraseña. Esa ficha no se modifica; solo se consulta.</p>
+  <p><b>📍 Paso 2 · Estado · libreta.</b> Al lado ponemos una libreta en blanco con una sola pregunta: ¿ya se identificó? La luz está en rojo porque todavía nadie lo ha hecho.</p>
+  <p><b>📍 Paso 3 · authenticate, check_inbox y send_email.</b> Le damos tres herramientas: un candado para verificar la identidad, una bandeja para leer y un sobre para enviar. El candado es especial: consulta la ficha y, si todo coincide, escribe en la libreta.</p>
+  <p><b>📍 Paso 4 · MW · herramientas.</b> Ponemos un portero. Antes de que el asistente piense, mira la libreta: sin identificación le entrega solo el candado; con identificación, las tres herramientas.</p>
+  <p><b>📍 Paso 5 · MW · instrucciones.</b> Un segundo portero cambia el guion. Sin identificación: «tu trabajo es verificar usuarios». Con identificación: «revisa la bandeja y ayuda con los correos».</p>
+  <p><b>📍 Paso 6 · Agente.</b> Armamos al asistente con todo: Claude como cerebro, las herramientas, la ficha, la libreta, una bóveda para guardar la conversación y un guardia en la salida de correos. La regla del guardia: ningún correo sale sin la firma de Julie.</p>
+  <h3>Segunda parte: Julie inicia sesión y lee su correo</h3>
+  <p><b>📍 Paso 7 · Tú (Julie) → Agente.</b> Julie escribe «julie@example.com, password123». La conversación recibe el expediente número 1.</p>
+  <p><b>📍 Paso 8 · Agente → libreta → porteros.</b> Antes de pensar, el asistente pasa por los porteros. La libreta está en rojo: le entregan solo el candado y el guion de verificar.</p>
+  <p><b>📍 Paso 9 · MW · instrucciones → Claude.</b> Claude solo tiene una opción y decide verificar a la persona con lo que escribió.</p>
+  <p><b>📍 Paso 10 · Claude → authenticate → ficha → libreta.</b> El candado compara lo escrito con la ficha. Coinciden, así que anota en la libreta que Julie se identificó. La luz pasa a verde.</p>
+  <p><b>📍 Paso 11 · Libreta → porteros → Claude.</b> El asistente vuelve a pensar y pasa otra vez por los porteros. Ahora la libreta está en verde: recibe las tres herramientas y el guion de revisar la bandeja. Este es el momento dinámico: el mismo asistente cambió lo que puede hacer.</p>
+  <p><b>📍 Paso 12 · Claude → check_inbox → Claude.</b> Claude abre la bandeja. Leer no es peligroso, así que el guardia no interviene. Encuentra un correo de Jane invitando a un café.</p>
+  <p><b>📍 Paso 13 · Claude → Agente → Tú.</b> El asistente le cuenta a Julie qué llegó y le pregunta qué responder. Termina la primera ejecución.</p>
+  <h3>Tercera parte: responder con permiso</h3>
+  <p><b>📍 Paso 14 · Tú → Agente → bóveda.</b> Julie responde «cualquier borrador sirve, no me preguntes más» en el mismo expediente 1. El asistente abre la bóveda y recuerda todo, así que no pide la contraseña otra vez.</p>
+  <p><b>📍 Paso 15 · Agente → Claude.</b> Claude redacta la respuesta a Jane y pide usar el sobre para enviarla.</p>
+  <p><b>📍 Paso 16 · Claude → MW · aprobación → bóveda.</b> El guardia baja la barrera: es un envío y necesita firma. Para no perder nada, se guarda la partida en la bóveda.</p>
+  <p><b>📍 Paso 17 · Bóveda → Tú.</b> El borrador llega al escritorio de Julie y todavía no ha salido. Por eso la casilla 11 del notebook aparece vacía: el asistente está esperando.</p>
+  <p><b>📍 Paso 18 · Tú → Agente → bóveda → guardia → send_email.</b> Julie lo lee y aprueba. Con el mismo expediente, el asistente recupera la partida donde quedó, el guardia sube la barrera y el sobre sale.</p>
+  <p><b>📍 Paso 19 · send_email → Claude → Agente → Tú.</b> Claude confirma que le respondió a Jane y que, como pidió Julie, no volvió a revisar la bandeja.</p>
+  <h3>Cuarta parte: revisar lo que pasó</h3>
+  <p><b>📍 Paso 20 · Agente → LangSmith.</b> Todo quedó grabado en LangSmith: el inicio de sesión y la lectura, el pedido que terminó en pausa y la aprobación. Así se revisa qué hizo cada pieza, cuánto tardó y cuánto costó.</p>
+  <h3>Lo que nos llevamos</h3>
+  <table><tr><th>Riesgo</th><th>Cómo se resolvió</th><th>Pasos</th></tr><tr><td>Que cualquiera pida los correos</td><td>Candado, ficha y libreta</td><td>1, 2, 3 y 10</td></tr><tr><td>Comportarse igual siempre</td><td>Dos porteros que leen la libreta</td><td>4, 5, 8 y 11</td></tr><tr><td>Enviar sin revisar</td><td>Guardia y bóveda para pausar y retomar</td><td>6, 16, 17 y 18</td></tr></table>
+  <div class="objetivo"><b>En una frase:</b> El asistente verifica quién eres, se adapta a lo que puedes hacer y te pide permiso antes de actuar.</div>
 </section>
 
 <section class="paso" id="pendiente">
