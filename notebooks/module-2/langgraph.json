@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+      "rag": "./bonus_rag_agent.py:agent"
+  },
+  "env": "../../.env"
+}

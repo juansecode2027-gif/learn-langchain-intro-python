@@ -17,3 +17,6 @@ documentación/
 
 # Estado local de LangGraph Studio
 .langgraph_api/
+
+# Copia local de vectores generada por bonus_rag_agent.py
+notebooks/module-2/resources/handbook_vectors.json
